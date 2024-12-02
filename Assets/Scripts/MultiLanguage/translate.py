@@ -1,4 +1,6 @@
 import requests
+import json
+import os
 
 def translate(text, source_lang, target_lang, api_url="http://localhost:5000/translate"):
     """
@@ -41,6 +43,15 @@ def translate(text, source_lang, target_lang, api_url="http://localhost:5000/tra
     return response.json()['translatedText']
 
 
+script_directory = os.path.dirname(os.path.abspath(__file__)) # Absolute path of current directory
+json_file_path = os.path.join(script_directory, 'English_Strings.json') # Joins current directory path with second arg 
+
 if __name__ == "__main__":
-    translated_text = translate("Hello World!", "en", "es")
-    print("Translated Text:", translated_text)
+    arbituary_arg = "InstructionManager.cs_1" # To be replaced with method from LanguageManager
+
+    with open(json_file_path, "r") as file:
+        data = json.load(file)   # Load a json file
+        text_to_translate = data[arbituary_arg] # Fetch text from key in JSON file
+        translated_text = translate(text_to_translate, "en", "es") # Translate text
+        print("Text in English: " + text_to_translate)
+        print("Text in Spanish: " + translated_text)
