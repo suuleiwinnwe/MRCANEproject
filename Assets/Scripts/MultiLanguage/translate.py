@@ -2,7 +2,7 @@ import requests
 import json
 import os
 
-def translate(text, source_lang, target_lang, api_url="http://localhost:5000/translate"):
+def translate(text, target_lang, api_url="http://localhost:5000/translate"):
     """
     Translate text from source language to target language using LibreTranslate.
 
@@ -10,8 +10,6 @@ def translate(text, source_lang, target_lang, api_url="http://localhost:5000/tra
     ----------
     text : str
         The text to be translated
-    source_lang : str
-        The language of the text to be translated.
     target_lang : str
         The desired language to translate to.
 
@@ -35,23 +33,37 @@ def translate(text, source_lang, target_lang, api_url="http://localhost:5000/tra
 
     data = {
         'q': text,
-        'source': source_lang,
+        'source': 'en',
         'target': target_lang,
         'format': 'text'
     }
+    # Text will always be translated from English ('source': 'en')
     response = requests.post(api_url, data=data)
     return response.json()['translatedText']
 
 
 script_directory = os.path.dirname(os.path.abspath(__file__)) # Absolute path of current directory
-json_file_path = os.path.join(script_directory, 'English_Strings.json') # Joins current directory path with second arg 
+json_file_path = os.path.join(script_directory, "English_Strings.json") # Joins current directory path with second arg 
+spanish_file_path = os.path.join(script_directory, "Spanish_Strings.json")
+chinese_file_path = os.path.join(script_directory, "Chinese_Strings.json")
+albanian_file_path = os.path.join(script_directory, "Albanian_Strings.json")
+
 
 if __name__ == "__main__":
-    arbituary_arg = "InstructionManager.cs_1" # To be replaced with method from LanguageManager
-
     with open(json_file_path, "r") as file:
-        data = json.load(file)   # Load a json file
-        text_to_translate = data[arbituary_arg] # Fetch text from key in JSON file
-        translated_text = translate(text_to_translate, "en", "es") # Translate text
-        print("Text in English: " + text_to_translate)
-        print("Text in Spanish: " + translated_text)
+        data = json.load(file) # Load a json file into `data`
+
+    translated_data = {} # Initialize a dictionary to hold translated JSON
+
+    for key, value in data.items():
+        translated_text = translate(data[key], "es")
+        translated_data[key] = translated_text # Recall: A non-existent key will add a new key-value pair
+        print("Text in English: " + value)
+        print("Text in Chinese: " + translated_text)
+
+    with open(spanish_file_path, "w", encoding="utf-8") as file:
+        json.dump(translated_data, file, ensure_ascii=False, indent=4)
+        print("Translation successful")
+
+# TODO: Find a way to have target translate language more dynamic. Find what determines this.
+# TODO: Find a way to connect and make target language, print statement, and file path more dynamic
