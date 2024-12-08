@@ -67,3 +67,5 @@ if __name__ == "__main__":
 
 # TODO: Find a way to have target translate language more dynamic. Find what determines this.
 # TODO: Find a way to connect and make target language, print statement, and file path more dynamic
+# TODO: Add more information to function documentation
+# TODO: Include exception handling for file manamgement
