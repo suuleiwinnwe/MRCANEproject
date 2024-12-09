@@ -50,8 +50,15 @@ def get_display_path(file_path):
 
 
 def main():
-    directory_to_scan = r"C:\Users\lanas\OneDrive\Documents\School\Fall 2024\CSC 350H - Software Engineering\MultilingualModule VR Cane\MRCane-main\Assets\Scripts"
-    output_file = "English_Strings.json"
+    
+    current_script_path = os.path.abspath(__file__)
+    multi_language_directory = os.path.dirname(current_script_path)
+    scripts_directory = os.path.dirname(multi_language_directory)
+    
+    print("Scanning directory:", scripts_directory)
+
+    output_file = os.path.join(multi_language_directory, "English_Strings.json")
+
 
     # don't scan files with these keywords in the name
     file_exclusions = [
@@ -70,13 +77,13 @@ def main():
     ]
 
 
-    results = scan_directory_for_strings(directory_to_scan, file_exclusions, line_exclusions)
+    results = scan_directory_for_strings(scripts_directory, file_exclusions, line_exclusions)
 
     # counter to store results in a modifiable and accessible way, using indexing
     num = 1
     strings_dict = {}
 
-    #iterates through results to extract string by itself
+    # iterates through results to extract string by itself
     for result in results:
         display_path = get_display_path(result['file'])
 
