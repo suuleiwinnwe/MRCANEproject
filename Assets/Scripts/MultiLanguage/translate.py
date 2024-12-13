@@ -38,67 +38,34 @@ def translate(text, target_lang, api_url="http://localhost:5000/translate"):
         'format': 'text'
     }
     # Text will always be translated from English ('source': 'en')
-    
-    try:
-        response = requests.post(api_url, data=data)
-
-        print(response)
-        print(response.json()['translatedText'])
-
-        response.raise_for_status()
-        return response.json()['translatedText']
-    except requests.RequestException as e:
-        print(f"Error during translation request: {e}")
-        return text
+    response = requests.post(api_url, data=data)
+    return response.json()['translatedText']
 
 
-def load_json_file(file_path):
-    """ Load JSON data from a file. """
-    try:
-        with open(file_path, "r", encoding='utf-8') as file:
-            return json.load(file)
-    except FileNotFoundError:
-        print(f"File not found: {file_path}")
-        return {} # Return empty dict to continue program (json.load returns dict)
-    except json.JSONDecodeError:
-        print(f"Error decoding JSON from {file_path}")
-        return {}
-
-
-def save_json_file(data, file_path):
-    """ Save JSON data to a file with proper exception handling. """
-    try:
-        with open(file_path, "w", encoding="utf-8") as file:
-            json.dump(data, file, ensure_ascii=False, indent=4)
-            print(f"Translation successful: Data saved to {file_path}")
-    except IOError as e:
-        print(f"An error occurred while writing to {file_path}: {e}")
-
-
-def main():
-    # Paths for each language files
-    script_directory = os.path.dirname(os.path.abspath(__file__)) # Absolute path of current directory
-    json_file_path = os.path.join(script_directory, "English_Strings.json") # Joins current directory path with second arg 
-    spanish_file_path = os.path.join(script_directory, "Spanish_Strings.json")
-    chinese_file_path = os.path.join(script_directory, "Chinese_Strings.json")
-    albanian_file_path = os.path.join(script_directory, "Albanian_Strings.json")
-
-    target_language_code = "es"
-    data = load_json_file(json_file_path)
-    translated_data = {} # Initialize a dictionary to hold translated JSON
-
-    for key, value in data.items():
-        translated_text = translate(data[key], target_language_code)
-        translated_data[key] = translated_text # Recall: A non-existent key will add a new key-value pair
-        print("Text in English: " + value)
-        print("Text in " + target_language_code + ": " + translated_text)
-
-    save_json_file(translated_data, spanish_file_path)
+script_directory = os.path.dirname(os.path.abspath(__file__)) # Absolute path of current directory
+json_file_path = os.path.join(script_directory, "English_Strings.json") # Joins current directory path with second arg 
+spanish_file_path = os.path.join(script_directory, "Spanish_Strings.json")
+chinese_file_path = os.path.join(script_directory, "Chinese_Strings.json")
+albanian_file_path = os.path.join(script_directory, "Albanian_Strings.json")
 
 
 if __name__ == "__main__":
-    main()
+    with open(json_file_path, "r") as file:
+        data = json.load(file) # Load a json file into `data`
 
+    translated_data = {} # Initialize a dictionary to hold translated JSON
 
-# TODO: Find a way to connect and make target language, print statement, and file paths more dynamic
-# TODO: Add more information to translate and file management functions documentation
+    for key, value in data.items():
+        translated_text = translate(data[key], "es")
+        translated_data[key] = translated_text # Recall: A non-existent key will add a new key-value pair
+        print("Text in English: " + value)
+        print("Text in Chinese: " + translated_text)
+
+    with open(spanish_file_path, "w", encoding="utf-8") as file:
+        json.dump(translated_data, file, ensure_ascii=False, indent=4)
+        print("Translation successful")
+
+# TODO: Find a way to have target translate language more dynamic. Find what determines this.
+# TODO: Find a way to connect and make target language, print statement, and file path more dynamic
+# TODO: Add more information to function documentation
+# TODO: Include exception handling for file manamgement
