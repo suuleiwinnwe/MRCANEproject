@@ -12,19 +12,17 @@ public class SettingsMenu : MonoBehaviour
     Dropdown measureSystemDrop;                          // The dropdown list that for selecting which measurement system to use in this App
     Toggle useInstructionToggle;                         // Toggle for selecting to use in-game instruction system or not
     Dropdown moveControlModeDrop;
-    Dropdown languageChoiceDrop;                         //MLM ADD 12/12
 
     public static string headControlChoice = "Airpod";   // [Default = "Airpod"] how to control avatar's head rotation
     public static string measureSystem = "US";           // [Valid value: "US" or "Imperial". Default = US] The default measurement system in this App is "US"
     public static bool useInstruction = false;            // [Default = TRUE] indicates whether allow to use instruction system or not
     public static string moveControlChoice = "Touch";
-    public static string languageChoice = "English";        // MLM ADD 12/12 : Sets default language to English
 
     /* A Dictionary records "speed Thresholds for detecting
      * head nodding". The values are different when user
      * select different value for "headControlChoice" */
     static Dictionary<string, float> nodSpeedDict = new()
-    { { "Airpod", 80f }, { "ARFace", 40f } };
+    { { "Airpod", 80f }, { "ARFace", 40f } };         
 
     /* Dynamically provide App speech rate for 
      * different platform. At a same speech rate
@@ -71,8 +69,6 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedMeasureSystemChoice();
         LoadSavedUseInstructionChoice();
         LoadSaveMoveControlChoice();
-        LoadSavedLanguageChoice();
-        // ADD HERE LOAD SAVE LANGUAGE CHOICE
     }
 
 
@@ -98,7 +94,6 @@ public class SettingsMenu : MonoBehaviour
         measureSystemDrop = GameObject.Find("Canvas/SettingsMenu/MeasureSystemDropdown/Dropdown").GetComponent<Dropdown>();
         useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
         moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
-        languageChoiceDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/LanguageSelector/Dropdown").GetComponent<Dropdown>(); //MLM add 12/12
     }
 
 
@@ -123,9 +118,9 @@ public class SettingsMenu : MonoBehaviour
     {
         moveControlChoice = PlayerPrefs.GetString("MoveControlMode", "Touch");
         List<Dropdown.OptionData> options = moveControlModeDrop.options;
-        for (int i = 0; i < options.Count; ++i)
+        for(int i = 0; i < options.Count; ++i)
         {
-            if (options[i].text == moveControlChoice)
+            if(options[i].text == moveControlChoice)
             {
                 moveControlModeDrop.value = i;
                 break;
@@ -159,23 +154,6 @@ public class SettingsMenu : MonoBehaviour
             if (options[i].text == measureSystem)
             {
                 measureSystemDrop.value = i;
-                break;
-            }
-        }
-    }
-
-    /// <summary> 
-    /// Function to load the saved language choice to the current selection in the dropdown list
-    /// </summary>
-    void LoadSavedLanguageChoice()                              // MLM ADD 12/12
-    {
-        /* Assign the value */
-        List<Dropdown.OptionData> options = languageChoiceDrop.options;
-        for (int i = 0; i < options.Count; ++i)
-        {
-            if (options[i].text == languageChoice)
-            {
-                languageChoiceDrop.value = i;
                 break;
             }
         }
@@ -274,17 +252,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log($"User chooses to use '{measureSystem}' measurement system.");
     }
 
-
-    /// <summary>
-    /// Function uses the value in the LanguageChooserDropdown to set the "languageChoice" value in this class
-    /// </summary>
-    public void SetLanguageChoice()                     // MLM ADD 12/12
-    {
-        int choiceIdx = languageChoiceDrop.value;
-        languageChoice = languageChoiceDrop.options[choiceIdx].text;
-
-        Debug.Log($"User sets the language to '{languageChoice}.'");
-    }
 
     /// <summary>
     /// Function uses the value in the UseInstructionToggle to set the "useInstruction" variable in this class

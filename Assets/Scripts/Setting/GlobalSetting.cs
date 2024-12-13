@@ -74,14 +74,12 @@ public class GlobalSetting : MonoBehaviour
     /// </summary>
     void SetHeadRotateUserChoice()
     {
-        #if UNITY_IOS
         /* Assign the value */
         UserMovement_IOS.headControlChoice = SettingsMenu.headControlChoice;
 
         /* Print a message */
         string message = $"Update head rotation to {UserMovement_IOS.headControlChoice} control according to the settings menu {endOfMessage}";
         Debug.Log(message);
-#endif
     }
 
 
@@ -127,14 +125,12 @@ public class GlobalSetting : MonoBehaviour
     /// </summary>
     void SetHeadphoneEnhanceUserChoice()
     {
-#if UNITY_IOS
         /* Assign the value */
         UserMovement_IOS.enhanceAirpodRotate = AdvancedSettingsMenu.doAirpodControlEnhance;
 
         /* Print a message */
         string message = $"Update 'Enhancement Airpod Rotate' to {UserMovement_IOS.enhanceAirpodRotate} according to the advanced settings menu {endOfMessage_Advanced}";
         Debug.Log(message);
-#endif
     }
 
 
