@@ -271,5 +271,10 @@ public class SettingsMenu : MonoBehaviour
         string messge = "Sample Sentence: To do shorelining in this app, you also need to constantly slide your cane from 'right to left' and 'left to right' to identify the change of sliding pattern.";
         GetComponent<VerbalManager_General>().Speak(messge);
     }
+
+    public void SetLanguageSetting()
+    {
+        Debug.Log("User changed language");
+    }
 }
 

@@ -26,16 +26,14 @@ public class SceneJumpHelper
     {
         /* Get the name of current scene which called this function */
         string currentScene = SceneManager.GetActiveScene().name;
-
         /* Try to stop the current headphone tracking if we are using it */
         GameObject.Find("User").GetComponent<HeadphoneTracker>().TurnOffTracking();
-
         /* Reset the AR session*/
+#if UNITY_IOS
         GameObject.Find("SettingManager").GetComponent<ArSetting>().ResetArSession();
-
+#endif
         /* Wait for the reset steps to complete*/
         await Task.Delay(waitTime);
-
         /* Jump to the main menu */
         if (Application.isPlaying && currentScene == SceneManager.GetActiveScene().name)
             SceneManager.LoadScene(sceneName);

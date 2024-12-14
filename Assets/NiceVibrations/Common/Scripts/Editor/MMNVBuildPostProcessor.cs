@@ -59,10 +59,12 @@ namespace MoreMountains.NiceVibrations
                 if (report.summary.platform == BuildTarget.iOS)
                 {
                     string path = report.summary.outputPath;
+#if UNITY_OS
                     SettingPlist(path);
-                    #if UNITY_IOS && UNITY_EDITOR
+#endif
+#if UNITY_IOS && UNITY_EDITOR
                         ConfigureXCodeProjectForNativePlugin(path);
-                    #endif
+#endif
                 }
             }
             catch (System.Exception e)
