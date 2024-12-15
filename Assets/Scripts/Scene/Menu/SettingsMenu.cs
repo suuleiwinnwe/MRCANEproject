@@ -12,11 +12,14 @@ public class SettingsMenu : MonoBehaviour
     Dropdown measureSystemDrop;                          // The dropdown list that for selecting which measurement system to use in this App
     Toggle useInstructionToggle;                         // Toggle for selecting to use in-game instruction system or not
     Dropdown moveControlModeDrop;
+    Dropdown languageDropdown;
+    MultiLanguageManager multiLanguageManager;
 
     public static string headControlChoice = "Airpod";   // [Default = "Airpod"] how to control avatar's head rotation
     public static string measureSystem = "US";           // [Valid value: "US" or "Imperial". Default = US] The default measurement system in this App is "US"
     public static bool useInstruction = false;            // [Default = TRUE] indicates whether allow to use instruction system or not
     public static string moveControlChoice = "Touch";
+    public static string languageChoice = "en";
 
     /* A Dictionary records "speed Thresholds for detecting
      * head nodding". The values are different when user
@@ -69,6 +72,7 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedMeasureSystemChoice();
         LoadSavedUseInstructionChoice();
         LoadSaveMoveControlChoice();
+        LoadSavedLanguageSetting();
     }
 
 
@@ -94,6 +98,13 @@ public class SettingsMenu : MonoBehaviour
         measureSystemDrop = GameObject.Find("Canvas/SettingsMenu/MeasureSystemDropdown/Dropdown").GetComponent<Dropdown>();
         useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
         moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
+        languageDropdown = GameObject.Find("Canvas/SettingsMenu/LanguageModeDropdown/Dropdown").GetComponent<Dropdown>();
+        multiLanguageManager = FindObjectOfType<MultiLanguageManager>();
+
+        if (multiLanguageManager == null)
+        {
+            Debug.LogError("MultiLanguageManager not found in the scene.");
+        }
     }
 
 
@@ -169,6 +180,21 @@ public class SettingsMenu : MonoBehaviour
             useInstructionToggle.isOn = true;
         else
             useInstructionToggle.isOn = false;
+    }
+
+
+    void LoadSavedLanguageSetting()
+    {
+        string savedLanguage = PlayerPrefs.GetString("Language", "English");
+        for (int i = 0; i < languageDropdown.options.Count; i++)
+        {
+            if (languageDropdown.options[i].text == savedLanguage)
+            {
+                languageDropdown.value = i;
+                break;
+            }
+        }
+        SetLanguageSetting(); // Apply the saved language setting
     }
 
 
@@ -272,9 +298,42 @@ public class SettingsMenu : MonoBehaviour
         GetComponent<VerbalManager_General>().Speak(messge);
     }
 
+
     public void SetLanguageSetting()
     {
-        Debug.Log("User changed language");
+        if (languageDropdown == null || multiLanguageManager == null)
+        {
+            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+            return;
+        }
+
+        // Get the selected language from the dropdown
+        int selectedIndex = languageDropdown.value;
+        string selectedLanguage = languageDropdown.options[selectedIndex].text;
+
+        string languageCode = selectedLanguage switch
+        {
+            "English" => "en",
+            "Spanish" => "es",
+            "Chinese" => "zh",
+            _ => "en", // Default to English
+        };
+
+        multiLanguageManager.SwitchLanguage(languageCode);
+
+        Debug.Log($"User changed language to {selectedLanguage} (Code: {languageCode})");
     }
+
+
+    public void SaveLanguageSetting()
+    {
+        if (languageDropdown == null)
+            return;
+
+        string selectedLanguage = languageDropdown.options[languageDropdown.value].text;
+        PlayerPrefs.SetString("Language", selectedLanguage);
+    }
+
+
 }
 

@@ -4,12 +4,13 @@ using UnityEngine;
 using System.IO;
 //using System.Text.Json;
 using Newtonsoft.Json;
+
+
 public class MultiLanguageManager : MonoBehaviour
 {
     public string CurrentLanguage { get; set; }
     public Dictionary<string, string> Translations { get; set; }
 
-  
 
     void Start()
     {
@@ -32,11 +33,11 @@ public class MultiLanguageManager : MonoBehaviour
     public void LoadTranslations()
     {
         var languageFiles = new Dictionary<string, string>
-    {
-        { "en", "English_Strings.json" },
-        { "es", "Spanish_Strings.json" },
-        { "zh", "Chinese_Strings.json" }
-    };
+        {
+            { "en", "English_Strings.json" },
+            { "es", "Spanish_Strings.json" },
+            { "zh", "Chinese_Strings.json" }
+        };
 
         if (languageFiles.ContainsKey(CurrentLanguage))
         {
@@ -88,8 +89,8 @@ public class MultiLanguageManager : MonoBehaviour
 
 #if UNITY_EDITOR
         // In the Unity editor, use a path from the Resources folder for easier testing
-        path = "Assets/Resources/" + fileName;
-    // For other platforms (iOS, Android, Windows, etc.), use the persistent data path
+        path = "Assets/Scripts/MultiLanguage/Resources/" + fileName;
+        // For other platforms (iOS, Android, Windows, etc.), use the persistent data path
 #elif UNITY_IOS
     path = Application.persistentDataPath + "/" + fileName;
 #elif UNITY_ANDROID
