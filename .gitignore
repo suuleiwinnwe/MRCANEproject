@@ -70,3 +70,9 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Visual Studio Configuration file
+.vsconfig
+
+# JSON and its meta files stored in MultiLanguage directory
+[Aa]ssets/[Ss]cripts/[Mm]ultiLanguage/[Rr]esources/
