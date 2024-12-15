@@ -73,6 +73,10 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedUseInstructionChoice();
         LoadSaveMoveControlChoice();
         LoadSavedLanguageSetting();
+
+        //string welcomeText = multiLanguageManager.GetString("SettingsMenu.cs_24");
+        //GetComponent<VerbalManager_General>().Speak(welcomeText);
+        //Debug.Log(welcomeText);
     }
 
 
