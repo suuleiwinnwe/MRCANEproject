@@ -54,10 +54,11 @@ def main():
     current_script_path = os.path.abspath(__file__)
     multi_language_directory = os.path.dirname(current_script_path)
     scripts_directory = os.path.dirname(multi_language_directory)
+    resources_directory = os.path.join(multi_language_directory, "Resources")
     
     print("Scanning directory:", scripts_directory)
 
-    output_file = os.path.join(multi_language_directory, "English_Strings.json")
+    output_file = os.path.join(resources_directory, "English_Strings.json")
 
 
     # don't scan files with these keywords in the name
@@ -65,7 +66,7 @@ def main():
         'Assembly', 'RelativePositionHelper', 'GenerateEmbeddedObject',
         'GestureMenu', 'UserMovement_IOS', 'Laser', 'HeadNod', 'MenuBase', 
         'StopVibrationByType', 'CaneContact', 'Controller', 
-        'MaterialLearnManager', 'SurroundInfoRetriever'
+        'MaterialLearnManager', 'SurroundInfoRetriever', 'MultiLanguageManager'
     ]
     # don't store strings in lines which contain these keywords
     line_exclusions = [

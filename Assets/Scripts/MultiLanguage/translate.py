@@ -41,10 +41,6 @@ def translate(text, target_lang, api_url="http://localhost:5000/translate"):
     
     try:
         response = requests.post(api_url, data=data)
-
-        print(response)
-        print(response.json()['translatedText'])
-
         response.raise_for_status()
         return response.json()['translatedText']
     except requests.RequestException as e:
@@ -78,22 +74,23 @@ def save_json_file(data, file_path):
 def main():
     # Paths for each language files
     script_directory = os.path.dirname(os.path.abspath(__file__)) # Absolute path of current directory
-    json_file_path = os.path.join(script_directory, "English_Strings.json") # Joins current directory path with second arg 
-    spanish_file_path = os.path.join(script_directory, "Spanish_Strings.json")
-    chinese_file_path = os.path.join(script_directory, "Chinese_Strings.json")
-    albanian_file_path = os.path.join(script_directory, "Albanian_Strings.json")
+    resources_directory = os.path.join(script_directory, "Resources")
+    json_file_path = os.path.join(resources_directory, "English_Strings.json") # Joins resources directory path with second arg 
+    spanish_file_path = os.path.join(resources_directory, "Spanish_Strings.json")
+    chinese_file_path = os.path.join(resources_directory, "Chinese_Strings.json")
+    albanian_file_path = os.path.join(resources_directory, "Albanian_Strings.json")
 
-    target_language_code = "es"
+    target_language_code = "es" # Choose language code here
     data = load_json_file(json_file_path)
     translated_data = {} # Initialize a dictionary to hold translated JSON
 
     for key, value in data.items():
         translated_text = translate(data[key], target_language_code)
-        translated_data[key] = translated_text # Recall: A non-existent key will add a new key-value pair
+        translated_data[key] = translated_text
         print("Text in English: " + value)
         print("Text in " + target_language_code + ": " + translated_text)
 
-    save_json_file(translated_data, spanish_file_path)
+    save_json_file(translated_data, spanish_file_path) # Choose file path here
 
 
 if __name__ == "__main__":
