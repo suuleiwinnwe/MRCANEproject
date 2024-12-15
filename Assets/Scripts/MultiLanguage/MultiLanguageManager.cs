@@ -103,4 +103,24 @@ public class MultiLanguageManager : MonoBehaviour
 
         return path;
     }
+
+    public string GetString(string key)
+    {
+        if (Translations == null || Translations.Count == 0)
+        {
+            Debug.LogWarning("Translations are not loaded.");
+            return $"[MISSING TRANSLATION: {key}]"; // Placeholder for missing translations
+        }
+
+        if (Translations.TryGetValue(key, out string value))
+        {
+            return value; // Return the translation if the key exists
+        }
+        else
+        {
+            Debug.LogWarning($"Translation key '{key}' not found. Returning placeholder.");
+            return $"[MISSING TRANSLATION: {key}]"; // Fallback for missing keys
+        }
+    }
+
 }
