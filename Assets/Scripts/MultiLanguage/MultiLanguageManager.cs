@@ -8,29 +8,46 @@ using Newtonsoft.Json;
 
 public class MultiLanguageManager : MonoBehaviour
 {
-    public string CurrentLanguage { get; set; }
-    public Dictionary<string, string> Translations { get; set; }
+    public static MultiLanguageManager Instance { get; private set; }
+    public string CurrentLanguage { get; private set; } = "en"; // Default to English
+    public Dictionary<string, string> Translations { get; private set; }
 
 
-    void Start()
+    private void Awake()
     {
-        CurrentLanguage = "en";
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
 
-        // Initialize the Translations dictionary & Holds the translation data
-        Translations = new Dictionary<string, string>();
+            // Load the saved language from PlayerPrefs or default to "en"
+            CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en");
+            Debug.Log($"Language loaded at startup: {CurrentLanguage}");
 
-        // Start by loading translations
-        LoadTranslations();
+            LoadTranslations();
+        }
+        else
+        {
+            Destroy(gameObject); // Prevent duplicates
+        }
     }
 
     public void SwitchLanguage(string languageCode)
     {
-        // Set the current language to the passed language code
-        CurrentLanguage = languageCode;
-        LoadTranslations();  // Reload translations for the new language
+        if (CurrentLanguage != languageCode)
+        {
+            CurrentLanguage = languageCode;
+
+            // Save the selected language to PlayerPrefs
+            PlayerPrefs.SetString("SelectedLanguage", languageCode);
+            PlayerPrefs.Save();
+
+            LoadTranslations();
+            Debug.Log($"Language switched to: {languageCode}");
+        }
     }
 
-    public void LoadTranslations()
+    private void LoadTranslations()
     {
         var languageFiles = new Dictionary<string, string>
         {
@@ -39,46 +56,35 @@ public class MultiLanguageManager : MonoBehaviour
             { "zh", "Chinese_Strings.json" }
         };
 
-        if (languageFiles.ContainsKey(CurrentLanguage))
+        if (languageFiles.TryGetValue(CurrentLanguage, out string fileName))
         {
-            string filename = languageFiles[CurrentLanguage];
-            string filePath = GetFilePath(filename);
-
-            // Log the path for debugging
-            Debug.Log("Trying to load file from: " + filePath);
+            string filePath = Path.Combine(Application.dataPath, "Scripts/MultiLanguage/Resources", fileName);
 
             if (File.Exists(filePath))
             {
                 try
                 {
                     string jsonContent = File.ReadAllText(filePath);
-                    Debug.Log("File content loaded: " + jsonContent); // Debugging the file content
-
-                    // Deserialize the JSON content into the Translations dictionary
                     Translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
 
-                    if (Translations == null || Translations.Count == 0)
+                    if (Translations != null)
                     {
-                        Debug.LogError("Error: The JSON file did not load correctly or is empty.");
-                    }
-                    else
-                    {
-                        Debug.Log("Translations loaded successfully.");
+                        Debug.Log($"Translations loaded for: {CurrentLanguage}");
                     }
                 }
-                catch (Exception ex)
+                catch (Exception e)
                 {
-                    Debug.LogError($"Error loading translations: {ex.Message}");
+                    Debug.LogError($"Error loading translations: {e.Message}");
                 }
             }
             else
             {
-                Debug.LogError($"Error: File '{filePath}' not found.");
+                Debug.LogError($"Translation file not found: {filePath}");
             }
         }
         else
         {
-            Debug.LogError($"Error: Language '{CurrentLanguage}' not supported.");
+            Debug.LogError($"Language code '{CurrentLanguage}' not supported.");
         }
     }
 
@@ -106,21 +112,11 @@ public class MultiLanguageManager : MonoBehaviour
 
     public string GetString(string key)
     {
-        if (Translations == null || Translations.Count == 0)
+        if (Translations != null && Translations.TryGetValue(key, out string value))
         {
-            Debug.LogWarning("Translations are not loaded.");
-            return $"[MISSING TRANSLATION: {key}]"; // Placeholder for missing translations
+            return value;
         }
-
-        if (Translations.TryGetValue(key, out string value))
-        {
-            return value; // Return the translation if the key exists
-        }
-        else
-        {
-            Debug.LogWarning($"Translation key '{key}' not found. Returning placeholder.");
-            return $"[MISSING TRANSLATION: {key}]"; // Fallback for missing keys
-        }
+        return $"[MISSING: {key}]";
     }
 
 }

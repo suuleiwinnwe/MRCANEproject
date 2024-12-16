@@ -2887,7 +2887,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 876359784}
         m_TargetAssemblyTypeName: SettingsMenu, Assembly-CSharp
-        m_MethodName: SetLanguageSetting
+        m_MethodName: SetLanguage
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

@@ -60,8 +60,8 @@ public class SettingsMenu : MonoBehaviour
         beenActivated = true;
 
         /* call out which menu it is */
-        string welcomeText = "Welcome to Setting Menu";
-        GetComponent<VerbalManager_General>().Speak(welcomeText);
+        //string welcomeText = "Welcome to Setting Menu";
+        //GetComponent<VerbalManager_General>().Speak(welcomeText);
 
         /* Initialize important variables */
         InitVariables();
@@ -72,11 +72,11 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedMeasureSystemChoice();
         LoadSavedUseInstructionChoice();
         LoadSaveMoveControlChoice();
-        LoadSavedLanguageSetting();
+        LoadSavedLanguageChoice();
 
-        //string welcomeText = multiLanguageManager.GetString("SettingsMenu.cs_24");
-        //GetComponent<VerbalManager_General>().Speak(welcomeText);
-        //Debug.Log(welcomeText);
+        string welcomeText = multiLanguageManager.GetString("SettingsMenu.cs_24");
+        GetComponent<VerbalManager_General>().Speak(welcomeText);
+        Debug.Log(welcomeText);
     }
 
 
@@ -187,19 +187,36 @@ public class SettingsMenu : MonoBehaviour
     }
 
 
-    void LoadSavedLanguageSetting()
+    void LoadSavedLanguageChoice()
     {
-        string savedLanguage = PlayerPrefs.GetString("Language", "English");
+        // Load the saved language code from PlayerPrefs
+        string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en");
+
+        // Match the dropdown to the saved language code
         for (int i = 0; i < languageDropdown.options.Count; i++)
         {
-            if (languageDropdown.options[i].text == savedLanguage)
+            string languageCode = languageDropdown.options[i].text switch
+            {
+                "English" => "en",
+                "Spanish" => "es",
+                "Chinese" => "zh",
+                _ => "en"
+            };
+
+            if (languageCode == savedLanguageCode)
             {
                 languageDropdown.value = i;
                 break;
             }
         }
-        SetLanguageSetting(); // Apply the saved language setting
+
+        // Apply the language using MultiLanguageManager
+        multiLanguageManager.SwitchLanguage(savedLanguageCode);
+
+        Debug.Log($"Language dropdown set to: {savedLanguageCode}");
     }
+
+
 
 
     /// <summary>
@@ -303,7 +320,7 @@ public class SettingsMenu : MonoBehaviour
     }
 
 
-    public void SetLanguageSetting()
+    public void SetLanguage()
     {
         if (languageDropdown == null || multiLanguageManager == null)
         {
@@ -311,32 +328,31 @@ public class SettingsMenu : MonoBehaviour
             return;
         }
 
-        // Get the selected language from the dropdown
         int selectedIndex = languageDropdown.value;
         string selectedLanguage = languageDropdown.options[selectedIndex].text;
 
+        // Map the language name to its code
         string languageCode = selectedLanguage switch
         {
             "English" => "en",
             "Spanish" => "es",
             "Chinese" => "zh",
-            _ => "en", // Default to English
+            _ => "en" // Default to English
         };
 
-        multiLanguageManager.SwitchLanguage(languageCode);
+        // Switch the language only if it's different
+        if (multiLanguageManager.CurrentLanguage != languageCode)
+        {
+            multiLanguageManager.SwitchLanguage(languageCode);
 
-        Debug.Log($"User changed language to {selectedLanguage} (Code: {languageCode})");
+            // Save the language code, not the name
+            PlayerPrefs.SetString("SelectedLanguage", languageCode);
+            PlayerPrefs.Save();
+
+            Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+        }
     }
 
-
-    public void SaveLanguageSetting()
-    {
-        if (languageDropdown == null)
-            return;
-
-        string selectedLanguage = languageDropdown.options[languageDropdown.value].text;
-        PlayerPrefs.SetString("Language", selectedLanguage);
-    }
 
 
 }
