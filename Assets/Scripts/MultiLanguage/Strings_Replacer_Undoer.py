@@ -32,9 +32,13 @@ def main():
     backup_directory = os.path.join(multi_language_directory, "Backup")
 
     included_files = [ # INCLUDE FILES HERE
-        "TrickyScenarioTargetProcess.cs", 
-        "AdvancedSettingsMenu",
-        "MainMenu.cs"
+        "TrickyScenarioTargetProcess.cs",
+        "AdvancedSettingsMenu.cs",
+        "MainMenu.cs",
+        "QuestionSceneProcess.cs",
+        "WayPointTutorial_Circle.cs",
+        "WayPointTutorialProcess_Circle.cs",
+        "WayPointTutorial_Walk.cs"
         ]
 
     restore_files_in_directory(scripts_directory, backup_directory, included_files)

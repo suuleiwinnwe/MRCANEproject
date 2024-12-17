@@ -76,9 +76,13 @@ def main():
     json_file_path = os.path.join(resources_directory, "English_Strings.json")
 
     included_files = [ # INCLUDE FILES HERE
-        "TrickyScenarioTargetProcess.cs", 
-        "AdvancedSettingsMenu",
-        "MainMenu.cs"
+        "TrickyScenarioTargetProcess.cs", # Successful
+        "AdvancedSettingsMenu.cs", # Successful
+        "MainMenu.cs", # Successful
+        "QuestionSceneProcess.cs", # Successful
+        "WayPointTutorial_Circle.cs", # Successful (2 f strings)
+        "WayPointTutorialProcess_Circle.cs", # Successful
+        "WayPointTutorial_Walk.cs" # Successful (2 f strings)
         ]
 
     with open(json_file_path, 'r', encoding='utf-8') as json_file:
