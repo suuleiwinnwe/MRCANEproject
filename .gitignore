@@ -76,3 +76,6 @@ crashlytics-build.properties
 
 # JSON and its meta files stored in MultiLanguage directory
 [Aa]ssets/[Ss]cripts/[Mm]ultiLanguage/[Rr]esources/
+
+# Backup files for string replacer and undoer tools
+[Aa]ssets/[Ss]cripts/[Mm]ultiLanguage/[Ss]cene/

@@ -1,110 +1,89 @@
-""" import os
+import os
 import re
 import json
+import shutil
 
-def find_string_literals_in_file(file_path):
-    string_literal_pattern = re.compile(r'"(.*?)"|\'(.*?)\'')
-    results = []
+def backup_file_as_text(file_path, backup_directory):
+    """
+    Backup the original file to the backup directory as a .txt file.
+    """
+    relative_path = os.path.relpath(file_path, start=os.path.dirname(backup_directory))
+    backup_path = os.path.join(backup_directory, relative_path + ".txt")  # Save as .txt
+    os.makedirs(os.path.dirname(backup_path), exist_ok=True)
+    shutil.copy2(file_path, backup_path)
+
+def replace_strings_in_file(file_path, string_map, backup_directory):
+    """
+    Replace string literals in the file with the corresponding multiLanguageManager.GetString(key),
+    and backup the original file as a .txt.
+    """
+    backup_file_as_text(file_path, backup_directory)
 
     with open(file_path, 'r', encoding='utf-8') as file:
-        for line_number, line in enumerate(file, start=1):
-            matches = string_literal_pattern.findall(line)
-            for match in matches:
-                string_content = match[0] or match[1]
-                if string_content.strip():  # exclude empty whitespace-only strings
-                    results.append((line_number, line.strip(), string_content))
-    return results
+        lines = file.readlines()
 
-def scan_directory_for_strings(directory, file_exclusions, line_exclusions):
-    results = []
-    excluded_files = {name.lower() for name in file_exclusions} 
+    updated_lines = []
+    modified = False
 
+    # Regex to find string literals (both single and double-quoted)
+    string_literal_pattern = re.compile(r'(["\'])(.*?)(\1)')  # Matches strings enclosed in '' or ""
+
+    for line in lines:
+        original_line = line
+        matches = string_literal_pattern.finditer(line)
+
+        for match in matches:
+            string_content = match.group(2)
+            if string_content in string_map.values():
+                key = next(k for k, v in string_map.items() if v == string_content)
+                line = line.replace(match.group(0), f'MultiLanguageManager.Instance.GetString("{key}")')
+                modified = True
+
+        updated_lines.append(line)
+
+    if modified:
+        with open(file_path, 'w', encoding='utf-8') as file:
+            file.writelines(updated_lines)
+
+    return modified
+
+def replace_strings_in_directory(directory, string_map, backup_directory, included_files):
+    """
+    Scan a directory for .cs files and replace string literals in them using string_map.
+    Backup each file before making replacements, saving as .txt.
+    Process only files in the included_files list.
+    """
     for root, _, files in os.walk(directory):
         for file_name in files:
-            # filters out non-C# files and files meeting conditions for exclusion
-            if not file_name.endswith('.cs') or any(exclusion.lower() in file_name.lower() for exclusion in excluded_files):
-                continue
-
-            file_path = os.path.join(root, file_name)
-            try:
-                file_results = find_string_literals_in_file(file_path)
-                for line_number, line_content, string_content in file_results:
-                    # filters out/skips lines with excluded conditions
-                    if any(exclusion in line_content for exclusion in line_exclusions):
-                        continue
-                    results.append({
-                        'file': file_path,
-                        'line_number': line_number,
-                        'line_content': line_content,
-                        'string': string_content
-                    })
-            except (UnicodeDecodeError, PermissionError) as e:
-                print(f"Skipped file {file_path}: {e}")
-                continue
-
-    return results
-
-def get_display_path(file_path):
-    parts = file_path.split(os.sep)
-    return os.sep.join(parts[-1:]) if len(parts) >= 3 else file_path
-
+            if file_name.endswith('.cs') and file_name in included_files:
+                file_path = os.path.join(root, file_name)
+                try:
+                    replaced = replace_strings_in_file(file_path, string_map, backup_directory)
+                    if replaced:
+                        print(f"Updated strings in {file_path}")
+                except Exception as e:
+                    print(f"Failed to update {file_path}: {e}")
 
 def main():
-    
+    # Determine paths dynamically
     current_script_path = os.path.abspath(__file__)
     multi_language_directory = os.path.dirname(current_script_path)
-    scripts_directory = os.path.dirname(multi_language_directory)
     resources_directory = os.path.join(multi_language_directory, "Resources")
-    
-    print("Scanning directory:", scripts_directory)
+    scripts_directory = os.path.dirname(multi_language_directory)
+    backup_directory = os.path.join(multi_language_directory, "Backup")
 
-    output_file = os.path.join(resources_directory, "English_Strings.json")
+    # Path to the English strings JSON file
+    json_file_path = os.path.join(resources_directory, "English_Strings.json")
 
+    included_files = [ # INCLUDE FILES HERE
+        "TrickyScenarioTargetProcess.cs", 
+        "AdvancedSettingsMenu.cs"
+        ]
 
-    # don't scan files with these keywords in the name
-    file_exclusions = [
-        'Assembly', 'RelativePositionHelper', 'GenerateEmbeddedObject',
-        'GestureMenu', 'UserMovement_IOS', 'Laser', 'HeadNod', 'MenuBase', 
-        'StopVibrationByType', 'CaneContact', 'Controller', 
-        'MaterialLearnManager', 'SurroundInfoRetriever', 'MultiLanguageManager'
-    ]
-    # don't store strings in lines which contain these keywords
-    line_exclusions = [
-        '//', '/*', '*', 'NULL', 'N/A', 'case', '!=' , '==', '{ {', '.Find', 'Add', 
-        'Contains', '.Log', 'None', 'NA', 'Camera', 'Accessibility', 'SettingManager',
-        'List', '.LoadScene', 'StringToHash', 'Color', 'GetString', 'InvokeRepeating', 
-        'StopFeedbackAudioByType', 'SwitchScene', 'Split', 'SetString', 'Replace', 
-        '.name' , 'nametag', 'SystemName' , 'Remove', 'shorelineStatus'
-    ]
+    with open(json_file_path, 'r', encoding='utf-8') as json_file:
+        string_map = json.load(json_file)
 
-
-    results = scan_directory_for_strings(scripts_directory, file_exclusions, line_exclusions)
-
-    # counter to store results in a modifiable and accessible way, using indexing
-    num = 1
-    strings_dict = {}
-
-    # iterates through results to extract string by itself
-    for result in results:
-        display_path = get_display_path(result['file'])
-
-        # displays strings for debugging purposes
-        # COMMENT THIS OUT for actual program
-        print(f" #{num}, File: {display_path}, Line: {result['line_number']}, Content: {result['line_content']}, \n STRING: {result['string']} \n \n")
-
-        # sets key and value pairs to output to JSON file
-        key = f"{display_path}_{num}"
-        value = result['string']
-        strings_dict[key] = value
-
-        num += 1
-
-    # outputs dictionary of strings with key (fileName_indexNumber : 'string here') to JSON file
-    with open(output_file, 'w', encoding='utf-8') as json_file:
-        json.dump(strings_dict, json_file, indent=4)
-
-    print(f"Results saved to {output_file}")
+    replace_strings_in_directory(scripts_directory, string_map, backup_directory, included_files)
 
 if __name__ == "__main__":
     main()
- """
