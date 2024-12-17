@@ -77,7 +77,8 @@ def main():
 
     included_files = [ # INCLUDE FILES HERE
         "TrickyScenarioTargetProcess.cs", 
-        "AdvancedSettingsMenu.cs"
+        "AdvancedSettingsMenu",
+        "MainMenu.cs"
         ]
 
     with open(json_file_path, 'r', encoding='utf-8') as json_file:

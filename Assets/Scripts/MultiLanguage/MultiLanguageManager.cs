@@ -8,16 +8,33 @@ using Newtonsoft.Json;
 
 public class MultiLanguageManager : MonoBehaviour
 {
-    public static MultiLanguageManager Instance { get; private set; }
+    private static MultiLanguageManager _instance;
+
+    public static MultiLanguageManager Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                // Create a new GameObject and attach MultiLanguageManager to it
+                GameObject mlmObject = new GameObject("MultiLanguageManager");
+                _instance = mlmObject.AddComponent<MultiLanguageManager>();
+
+                // Ensure it persists across scenes
+                DontDestroyOnLoad(mlmObject);
+            }
+            return _instance;
+        }
+    }
     public string CurrentLanguage { get; private set; } = "en"; // Default to English
     public Dictionary<string, string> Translations { get; private set; }
 
 
     private void Awake()
     {
-        if (Instance == null)
+        if (_instance == null)
         {
-            Instance = this;
+            _instance = this;
             DontDestroyOnLoad(gameObject);
 
             // Load the saved language from PlayerPrefs or default to "en"

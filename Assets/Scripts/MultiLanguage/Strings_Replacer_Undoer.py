@@ -33,7 +33,8 @@ def main():
 
     included_files = [ # INCLUDE FILES HERE
         "TrickyScenarioTargetProcess.cs", 
-        "AdvancedSettingsMenu"
+        "AdvancedSettingsMenu",
+        "MainMenu.cs"
         ]
 
     restore_files_in_directory(scripts_directory, backup_directory, included_files)
