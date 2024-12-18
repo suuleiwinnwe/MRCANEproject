@@ -1,6 +1,7 @@
 import requests
 import json
 import os
+import re
 
 def translate(text, target_lang, api_url="http://localhost:5000/translate"):
     """
@@ -117,6 +118,7 @@ def main():
         translated_data[key] = translated_text # Recall: A non-existent key will add a new key-value pair
 
     pattern2 = r'\{.*?\]\}\]\}|\{.*?\}\]\}\]|\{.*?\]\]\'|\{.*?\]\}'
+
     removerandomquote = r'\s\'\s'
 
     # FINDS each match from pattern above
@@ -136,6 +138,11 @@ def main():
         removerandomquote = r'\s\'\s'
         span_value = re.sub(removerandomquote, ' ', span_value)
 
+        #remove leftover braces
+        span_value = re.sub('{{', '{', span_value)
+        span_value = re.sub('}]', '}', span_value)
+        span_value = re.sub('}}', '}', span_value)
+
         translated_data[key] = span_value
 
         if '{' in eng_value:
@@ -145,17 +152,15 @@ def main():
             print(f"  PADDED value post-translation:      {new_value}\n")
             print(f"\n**FINAL value post-translation: {span_value}\n\n")
 
-        
-
 
     for key, value in translated_data.items():
         print(f"{key}: {value}\n")
-    
-    
+
+
     # Save both the original and translated data
     #save_json_file(data, english_file_path)
 
-    #save_json_file(translated_data, spanish_file_path) #UNCOMMENT TO WRITE TO FILE
+    save_json_file(translated_data, spanish_file_path) #UNCOMMENT TO WRITE TO FILE
 
 if __name__ == "__main__":
     main()
