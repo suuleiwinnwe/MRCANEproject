@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using System.IO;
-//using System.Text.Json;
+using System.Text; // NEW: Needed for converting string to byte array for POST request body
 using Newtonsoft.Json;
-
+using UnityEngine.Networking;
+using System.Collections; // NEW: Needed for sending API requests
 
 public class MultiLanguageManager : MonoBehaviour
 {
-    private static MultiLanguageManager _instance;
+     private static MultiLanguageManager _instance;
 
     public static MultiLanguageManager Instance
     {
@@ -16,19 +17,20 @@ public class MultiLanguageManager : MonoBehaviour
         {
             if (_instance == null)
             {
-                // Create a new GameObject and attach MultiLanguageManager to it
                 GameObject mlmObject = new GameObject("MultiLanguageManager");
                 _instance = mlmObject.AddComponent<MultiLanguageManager>();
-
-                // Ensure it persists across scenes
                 DontDestroyOnLoad(mlmObject);
             }
             return _instance;
         }
     }
-    public string CurrentLanguage { get; private set; } = "en"; // Default to English
+
+    // Review up to this point 
+  public string CurrentLanguage { get; private set; } = "en"; // Default language
     public Dictionary<string, string> Translations { get; private set; }
 
+    // ✅ NEW: Google Translate API Key — for testing only. Move to secure storage later!
+    private string googleApiKey = "YOUR_GOOGLE_API_KEY_HERE";
 
     private void Awake()
     {
@@ -37,7 +39,7 @@ public class MultiLanguageManager : MonoBehaviour
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            // Load the saved language from PlayerPrefs or default to "en"
+            // Load saved language or use default
             CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en");
             Debug.Log($"Language loaded at startup: {CurrentLanguage}");
 
@@ -49,18 +51,22 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+     // Remove this method - Not used yet
     public string GetTraslation(string text)
     {
-
+        string result = "";
+        return result;
     }
+
+
+// Review up to this point
+   
 
     public void SwitchLanguage(string languageCode)
     {
         if (CurrentLanguage != languageCode)
         {
             CurrentLanguage = languageCode;
-
-            // Save the selected language to PlayerPrefs
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
 
@@ -110,23 +116,23 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+     // Review up to this point
+    
     // Platform-specific file path handling
     public string GetFilePath(string fileName)
     {
         string path;
 
 #if UNITY_EDITOR
-        // In the Unity editor, use a path from the Resources folder for easier testing
         path = "Assets/Scripts/MultiLanguage/Resources/" + fileName;
-        // For other platforms (iOS, Android, Windows, etc.), use the persistent data path
 #elif UNITY_IOS
-    path = Application.persistentDataPath + "/" + fileName;
+        path = Application.persistentDataPath + "/" + fileName;
 #elif UNITY_ANDROID
-    path = Application.persistentDataPath + "/" + fileName;
+        path = Application.persistentDataPath + "/" + fileName;
 #elif UNITY_STANDALONE_WIN
-    path = Application.persistentDataPath + "\\" + fileName;  // Corrected backslash for Windows
+        path = Application.persistentDataPath + "\\" + fileName;
 #else
-    path = Application.persistentDataPath + "/" + fileName;
+        path = Application.persistentDataPath + "/" + fileName;
 #endif
 
         return path;
@@ -140,8 +146,83 @@ public class MultiLanguageManager : MonoBehaviour
         }
         return $"[MISSING: {key}]";
     }
+ 
 
+    // ----------------------------------------------------------------------
+    // NEW METHOD: Translate text in real-time using Google Translate API
+    // This method sends a POST request to Google's API and returns the translation.
+    // ----------------------------------------------------------------------
+    public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
+    {
+        // Construct the API URL using your API key
+        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleApiKey}";
+
+        // JSON request data
+        var requestData = new
+        {
+            q = inputText,         // the text you want to translate
+            target = targetLanguage, // target language code (e.g., "es", "fr", "zh")
+            format = "text"
+        };
+
+        // Convert request data to JSON string
+        string jsonData = JsonConvert.SerializeObject(requestData);
+
+        // Create UnityWebRequest for POST
+        UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        // Wait for response
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            // ✅ Parse JSON response and get translated text
+            var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
+            string translatedText = response.data.translations[0].translatedText;
+
+            // ✅ Pass translated result to callback
+            onTranslationComplete?.Invoke(translatedText);
+        }
+        else
+        {
+            // Log error if translation fails
+            Debug.LogError("Translation error: " + request.error);
+            onTranslationComplete?.Invoke("[Translation Failed]");
+        }
+    }
+
+    // ----------------------------------------------------------------------
+    // NEW: Helper Classes to Parse JSON Response from Google API
+    // ----------------------------------------------------------------------
+
+    [Serializable]
+    public class Translation
+    {
+        public string translatedText;
+    }
+
+    [Serializable]
+    public class TranslationData
+    {
+        public List<Translation> translations;
+    }
+
+    [Serializable]
+    public class GoogleTranslateResponse
+    {
+        public TranslationData data;
+    }
+
+    // ----------------------------------------------------------------------
+    // USAGE EXAMPLE (Put this in another script or button click)
+    // StartCoroutine(MultiLanguageManager.Instance.TranslateText("Hello", "es", translated =>
+    // {
+    //     Debug.Log("Spanish: " + translated);
+    // }));
+    // ----------------------------------------------------------------------
 }
 
-
-// This is a test 
