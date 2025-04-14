@@ -49,6 +49,11 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+    public string GetTraslation(string text)
+    {
+
+    }
+
     public void SwitchLanguage(string languageCode)
     {
         if (CurrentLanguage != languageCode)
