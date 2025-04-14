@@ -20,9 +20,9 @@ public class LayoutLearner : MonoBehaviour
 
     private string instructions = "Welcome to the Learning Layout Module! This guide will help you build a mental map of the layout through simple touch interactions.Explore and learn room layouts by touching the screen and moving the touch screen from top to bottom, left to right.";
     //private string instructions = "레이아웃 학습 모듈에 오신 것을 환영합니다! 이 가이드는 간단한 터치 상호작용을 통해 레이아웃에 대한 정신적 지도를 만드는 데 도움이 되며, 화면을 터치하고 터치스크린을 위에서 아래로, 왼쪽에서 오른쪽으로 움직여 방 레이아웃을 탐색하고 학습할 수 있습니다.";
-    
-    
-    
+
+
+
     // Replace with a dynamic translation call
     private string instructions2 = ""; // Store the translated version
 
@@ -42,27 +42,27 @@ public class LayoutLearner : MonoBehaviour
 
 
     private void Start()
-{
-    mainMenu = "MainMenu";
-    verbalManager_General = GameObject.Find("SoundBall").GetComponent<VerbalManager_General>();
-    vibrationManagerFb = GameObject.Find("SoundBall").GetComponent<VibrationManager_Feedback>();
-
-    try
     {
-        verbalManager_General.StopSpeak();
+        mainMenu = "MainMenu";
+        verbalManager_General = GameObject.Find("SoundBall").GetComponent<VerbalManager_General>();
+        vibrationManagerFb = GameObject.Find("SoundBall").GetComponent<VibrationManager_Feedback>();
 
-        // Call the translation 
-        StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+        try
         {
-            instructions2 = translated;
-            verbalManager_General.Speak(instructions2); //  Speak the translated text
-        }));
+            verbalManager_General.StopSpeak();
+
+            // Call the translation 
+            StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+            {
+                instructions2 = translated;
+                verbalManager_General.Speak(instructions2); //  Speak the translated text
+            }));
+        }
+        catch (InvalidOperationException e)
+        {
+            Debug.Log("Error exists when opening the Menu: " + e);
+        }
     }
-    catch (InvalidOperationException e)
-    {
-        Debug.Log("Error exists when opening the Menu: " + e);
-    }
-}
 
 
     void Update()
@@ -151,24 +151,24 @@ public class LayoutLearner : MonoBehaviour
 #if UNITY_EDITOR
         if (Input.GetMouseButtonDown(0))
         {
-           
+
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             RaycastHit hit;
 
-            
+
             if (Physics.Raycast(ray, out hit))
             {
-                
+
                 GameObject selectedObject = hit.collider.gameObject;
 
-                
+
                 Debug.Log("Clicked on: " + selectedObject.name);
 
-                
+
                 if (lastSelectedObject != null)
                 {
                     source = lastSelectedObject.GetComponent<AudioSource>();
-                    if(source)
+                    if (source)
                         source.Stop();
                     Renderer lastRenderer = lastSelectedObject.GetComponent<Renderer>();
                     if (lastRenderer != null)
@@ -177,17 +177,24 @@ public class LayoutLearner : MonoBehaviour
                     }
                 }
 
-                
+
                 source = selectedObject.GetComponent<AudioSource>();
                 if (source)
                     source.Play();
                 // SpeakFeedbackVerbal(selectedObject.transform.parent.name);    // Line commented out for now 
+
+
+                // Get the object name from its parent, this will be what we want to translate)
                 string editorName = selectedObject.transform.parent.name;
 
+                //  Call the Google Translate API to translate the name to the current language
                 StartCoroutine(MultiLanguageManager.Instance.TranslateText(editorName, MultiLanguageManager.Instance.CurrentLanguage, translated =>
                 {
-                string fallback = string.IsNullOrEmpty(translated) ? editorName : translated;
-                SpeakFeedbackVerbal(fallback);
+                    // If translation fails or is empty, fall back to the original name, this is just in case it fails 
+                    string fallback = string.IsNullOrEmpty(translated) ? editorName : translated;
+
+                    //  Speak the translated name using text-to-speech (UAP plugin)
+                    SpeakFeedbackVerbal(fallback);
                 }));
 
                 Debug.LogError("=========Speek  " + selectedObject.gameObject.name);
@@ -197,7 +204,7 @@ public class LayoutLearner : MonoBehaviour
                     objectRenderer.material.color = Color.red;
                 }
 
-                
+
                 lastSelectedObject = selectedObject;
             }
         }
