@@ -57,32 +57,42 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     private void LoadApiKey()   //Function to help load the API Key correctly and securely 
-{
-    string path = Path.Combine(Application.dataPath, "../api_config.json"); 
+    {
+        string path = Path.Combine(Application.dataPath, "../api_config.json");
 
-    if (File.Exists(path))
-    {
-        try
+        if (File.Exists(path))
         {
-            string json = File.ReadAllText(path);
-            var config = JsonConvert.DeserializeObject<ApiConfig>(json);
-            googleApiKey = config.googleApiKey;
-            Debug.Log("Google API key loaded successfully.");
+            try
+            {
+                string json = File.ReadAllText(path);
+                var config = JsonConvert.DeserializeObject<ApiConfig>(json);
+
+                if (config != null && !string.IsNullOrEmpty(config.googleApiKey))
+                {
+                    googleApiKey = config.googleApiKey;
+                    Debug.Log("Google API key loaded successfully.");
+                }
+                else
+                {
+                    Debug.LogError("Google API key not found in config file.");
+                }
+
+                Debug.Log("Google API key loaded successfully.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Failed to read api_config.json: " + e.Message);
+            }
         }
-        catch (Exception e)
+        else
         {
-            Debug.LogError("Failed to read api_config.json: " + e.Message);
+            Debug.LogError("api_config.json not found. Make sure it’s in your Unity project root.");
         }
     }
-    else
-    {
-        Debug.LogError("api_config.json not found. Make sure it’s in your Unity project root.");
-    }
-}
 
     // This class represents the structure of api_config.json
     // It will allow Unity to read the JSON and store the "googleApiKey" value from it
-    
+
     [Serializable]
     private class ApiConfig
     {
