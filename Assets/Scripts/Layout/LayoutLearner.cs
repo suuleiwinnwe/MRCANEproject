@@ -113,10 +113,19 @@ public class LayoutLearner : MonoBehaviour
                     string name = selectedObject.transform.parent.name;
                     if (!ignoreLst.Contains(name))
                     {
-                        objName = name;
-                        SpeakFeedbackVerbal(name);
-                        MMVibrationManager.ContinuousHaptic(1f, 1f, 0.1f, HapticTypes.Failure, this, true);
+                    objName = name;
+
+                    // NEW : Translate object name before speaking it
+                    
+                    StartCoroutine(MultiLanguageManager.Instance.TranslateText(name, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+                    {
+                    string fallback = string.IsNullOrEmpty(translated) ? name : translated;
+                    SpeakFeedbackVerbal(fallback);
+                    }));
+
+                    MMVibrationManager.ContinuousHaptic(1f, 1f, 0.1f, HapticTypes.Failure, this, true);
                     }
+
                     Renderer objectRenderer = selectedObject.GetComponent<Renderer>();
                     if (objectRenderer != null)
                     {
