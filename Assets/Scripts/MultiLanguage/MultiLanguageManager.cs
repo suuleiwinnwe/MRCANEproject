@@ -9,7 +9,7 @@ using System.Collections; // NEW: Needed for sending API requests
 
 public class MultiLanguageManager : MonoBehaviour
 {
-     private static MultiLanguageManager _instance;
+    private static MultiLanguageManager _instance;
 
     public static MultiLanguageManager Instance
     {
@@ -26,7 +26,7 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     // Review up to this point 
-  public string CurrentLanguage { get; private set; } = "en"; // Default language
+    public string CurrentLanguage { get; private set; } = "en"; // Default language
     public Dictionary<string, string> Translations { get; private set; }
 
     // NEW: Google Translate API Key — for testing only. Moving to secure storage later
@@ -42,6 +42,8 @@ public class MultiLanguageManager : MonoBehaviour
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
+            LoadApiKey(); // Load the secure API key
+
             // Load saved language or use default
             CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en");
             Debug.Log($"Language loaded at startup: {CurrentLanguage}");
@@ -54,7 +56,37 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-     // Remove this method - Not used yet
+    private void LoadApiKey()   //Function to help load the API Key correctly and securely 
+{
+    string path = Path.Combine(Application.dataPath, "../api_config.json"); // one level above Assets
+
+    if (File.Exists(path))
+    {
+        try
+        {
+            string json = File.ReadAllText(path);
+            var config = JsonConvert.DeserializeObject<ApiConfig>(json);
+            googleApiKey = config.googleApiKey;
+            Debug.Log("Google API key loaded successfully.");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("Failed to read api_config.json: " + e.Message);
+        }
+    }
+    else
+    {
+        Debug.LogError("api_config.json not found. Make sure it’s in your Unity project root.");
+    }
+}
+
+    [Serializable]
+    private class ApiConfig
+    {
+        public string googleApiKey;
+    }
+
+    // Remove this method - Not used yet
     public string GetTraslation(string text)
     {
         string result = "";
@@ -62,8 +94,8 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
 
-// Review up to this point
-   
+    // Review up to this point
+
 
     public void SwitchLanguage(string languageCode)
     {
@@ -119,8 +151,8 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-     // Review up to this point
-    
+    // Review up to this point
+
     // Platform-specific file path handling
     public string GetFilePath(string fileName)
     {
@@ -149,7 +181,7 @@ public class MultiLanguageManager : MonoBehaviour
         }
         return $"[MISSING: {key}]";
     }
- 
+
 
     // ----------------------------------------------------------------------
     // NEW METHOD: Translate text in real-time using Google Translate API
