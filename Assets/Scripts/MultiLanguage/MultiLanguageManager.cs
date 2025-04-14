@@ -58,7 +58,7 @@ public class MultiLanguageManager : MonoBehaviour
 
     private void LoadApiKey()   //Function to help load the API Key correctly and securely 
 {
-    string path = Path.Combine(Application.dataPath, "../api_config.json"); // one level above Assets
+    string path = Path.Combine(Application.dataPath, "../api_config.json"); 
 
     if (File.Exists(path))
     {
@@ -80,6 +80,9 @@ public class MultiLanguageManager : MonoBehaviour
     }
 }
 
+    // This class represents the structure of api_config.json
+    // It will allow Unity to read the JSON and store the "googleApiKey" value from it
+    
     [Serializable]
     private class ApiConfig
     {
