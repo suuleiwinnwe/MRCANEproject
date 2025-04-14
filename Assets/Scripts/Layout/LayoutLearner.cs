@@ -40,23 +40,30 @@ public class LayoutLearner : MonoBehaviour
     // Keep track of the last click or touch
     private float lastClickTime = 0f;
 
-    private void Start()
-    {
-        mainMenu = "MainMenu";          // initialize the mainMenu variable
-        verbalManager_General = GameObject.Find("SoundBall").GetComponent<VerbalManager_General>();
-        vibrationManagerFb = GameObject.Find("SoundBall").GetComponent<VibrationManager_Feedback>();
 
-        //SpeakFeedbackVerbal(instructions);
-        try
+    private void Start()
+{
+    mainMenu = "MainMenu";
+    verbalManager_General = GameObject.Find("SoundBall").GetComponent<VerbalManager_General>();
+    vibrationManagerFb = GameObject.Find("SoundBall").GetComponent<VibrationManager_Feedback>();
+
+    try
+    {
+        verbalManager_General.StopSpeak();
+
+        // Call the translation 
+        StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
         {
-            verbalManager_General.StopSpeak();
-            verbalManager_General.Speak(instructions);
-        }
-        catch (InvalidOperationException e)
-        {
-            Debug.Log("Error exists when open the Menu: " + e);
-        }
+            instructions2 = translated;
+            verbalManager_General.Speak(instructions2); //  Speak the translated text
+        }));
     }
+    catch (InvalidOperationException e)
+    {
+        Debug.Log("Error exists when opening the Menu: " + e);
+    }
+}
+
 
     void Update()
     {
