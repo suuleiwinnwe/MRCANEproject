@@ -20,7 +20,7 @@ public class LayoutLearner : MonoBehaviour
 
     private string instructions = "Welcome to the Learning Layout Module! This guide will help you build a mental map of the layout through simple touch interactions.Explore and learn room layouts by touching the screen and moving the touch screen from top to bottom, left to right.";
     //private string instructions = "레이아웃 학습 모듈에 오신 것을 환영합니다! 이 가이드는 간단한 터치 상호작용을 통해 레이아웃에 대한 정신적 지도를 만드는 데 도움이 되며, 화면을 터치하고 터치스크린을 위에서 아래로, 왼쪽에서 오른쪽으로 움직여 방 레이아웃을 탐색하고 학습할 수 있습니다.";
-
+    private string instructions2;   // NEW : replaced from previous to adjust to new implementation
     private List<string> ignoreLst = new List<string>()
     {
         "Window", "Floor"
