@@ -116,7 +116,7 @@ public class LayoutLearner : MonoBehaviour
                     objName = name;
 
                     // NEW : Translate object name before speaking it
-                    
+
                     StartCoroutine(MultiLanguageManager.Instance.TranslateText(name, MultiLanguageManager.Instance.CurrentLanguage, translated =>
                     {
                     string fallback = string.IsNullOrEmpty(translated) ? name : translated;
@@ -181,7 +181,15 @@ public class LayoutLearner : MonoBehaviour
                 source = selectedObject.GetComponent<AudioSource>();
                 if (source)
                     source.Play();
-                SpeakFeedbackVerbal(selectedObject.transform.parent.name);
+                // SpeakFeedbackVerbal(selectedObject.transform.parent.name);    // Line commented out for now 
+                string editorName = selectedObject.transform.parent.name;
+
+                StartCoroutine(MultiLanguageManager.Instance.TranslateText(editorName, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+                {
+                string fallback = string.IsNullOrEmpty(translated) ? editorName : translated;
+                SpeakFeedbackVerbal(fallback);
+                }));
+
                 Debug.LogError("=========Speek  " + selectedObject.gameObject.name);
                 Renderer objectRenderer = selectedObject.GetComponent<Renderer>();
                 if (objectRenderer != null)
