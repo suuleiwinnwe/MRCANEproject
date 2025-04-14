@@ -200,6 +200,8 @@ public class SettingsMenu : MonoBehaviour
                 "English" => "en",
                 "Spanish" => "es",
                 "Chinese" => "zh",
+                "Turkish" => "tr",  // NEW: We are adding these languages for now for testing
+                "Russian" => "ru",  // NEW: We are adding these languages for now for testing
                 _ => "en"
             };
 
