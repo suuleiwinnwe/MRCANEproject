@@ -339,6 +339,8 @@ public class SettingsMenu : MonoBehaviour
             "English" => "en",
             "Spanish" => "es",
             "Chinese" => "zh",
+            "Turkish" => "tr",  // NEW: We are adding these languages for now for testing    We are adding these to match the top options
+            "Russian" => "ru",  //  This will also set the language to the new selections 
             _ => "en" // Default to English
         };
 
