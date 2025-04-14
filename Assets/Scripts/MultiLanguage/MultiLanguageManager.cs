@@ -29,8 +29,8 @@ public class MultiLanguageManager : MonoBehaviour
   public string CurrentLanguage { get; private set; } = "en"; // Default language
     public Dictionary<string, string> Translations { get; private set; }
 
-    // ✅ NEW: Google Translate API Key — for testing only. Move to secure storage later!
-    private string googleApiKey = "YOUR_GOOGLE_API_KEY_HERE";
+    // NEW: Google Translate API Key — for testing only. Move to secure storage later!
+    private string googleApiKey = "API key will go here";
 
     private void Awake()
     {
