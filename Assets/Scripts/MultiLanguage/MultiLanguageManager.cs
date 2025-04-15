@@ -124,45 +124,49 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     private void LoadTranslations()
+{
+    var languageFiles = new Dictionary<string, string>
     {
-        var languageFiles = new Dictionary<string, string>
-        {
-            { "en", "English_Strings.json" },
-            { "es", "Spanish_Strings.json" },
-            { "zh", "Chinese_Strings.json" }
-        };
+        { "en", "English_Strings.json" },
+        { "es", "Spanish_Strings.json" },
+        { "zh", "Chinese_Strings.json" }
+        //  No need to list "ru" or "tr" here
+    };
 
-        if (languageFiles.TryGetValue(CurrentLanguage, out string fileName))
-        {
-            string filePath = Path.Combine(Application.dataPath, "Scripts/MultiLanguage/Resources", fileName);
+    if (languageFiles.TryGetValue(CurrentLanguage, out string fileName))
+    {
+        string filePath = Path.Combine(Application.dataPath, "Scripts/MultiLanguage/Resources", fileName);
 
-            if (File.Exists(filePath))
+        if (File.Exists(filePath))
+        {
+            try
             {
-                try
-                {
-                    string jsonContent = File.ReadAllText(filePath);
-                    Translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
+                string jsonContent = File.ReadAllText(filePath);
+                Translations = JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonContent);
 
-                    if (Translations != null)
-                    {
-                        Debug.Log($"Translations loaded for: {CurrentLanguage}");
-                    }
-                }
-                catch (Exception e)
+                if (Translations != null)
                 {
-                    Debug.LogError($"Error loading translations: {e.Message}");
+                    Debug.Log($"✅ Translations loaded for: {CurrentLanguage}");
                 }
             }
-            else
+            catch (Exception e)
             {
-                Debug.LogError($"Translation file not found: {filePath}");
+                Debug.LogError($"Error loading translations: {e.Message}");
             }
         }
         else
         {
-            Debug.LogError($"Language code '{CurrentLanguage}' not supported.");
+            Debug.LogWarning($"⚠️ Translation file not found for '{CurrentLanguage}'. Using dynamic translation only.");
+            Translations = new Dictionary<string, string>();
         }
     }
+    else
+    {
+        Debug.LogWarning($"⚠️ Language '{CurrentLanguage}' not in static file list. Using dynamic translation only.");
+        Translations = new Dictionary<string, string>();
+    }
+}
+
 
     // Review up to this point
 
