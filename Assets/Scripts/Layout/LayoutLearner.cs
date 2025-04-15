@@ -214,22 +214,15 @@ public class LayoutLearner : MonoBehaviour
     /// <summary>
     /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
     /// </summary>
-    public void SpeakFeedbackVerbal(string text)
+public void SpeakFeedbackVerbal(string text)
 {
     // Stop anything that was being spoken before
     StopVerbalFeedback();
 
-    // Log to confirm it's being triggered
     Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + text);
 
-    // For testing, temporarily ignore IsSpeaking() and just always speak
-    // You can add this check back in later if you want
-    // if (!UAP_AccessibilityManager.IsSpeaking())
-
-    // Get current language from MultiLanguageManager
     string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
 
-    // Optional: Map to a more specific TTS language code (some TTS engines use this format)
     string ttsLanguage = languageCode switch
     {
         "es" => "es-ES",
@@ -239,12 +232,24 @@ public class LayoutLearner : MonoBehaviour
         _ => "en-US"
     };
 
-    // To log the language being spoken for extra clarity
-    Debug.Log("🗣️ Speaking in language: " + ttsLanguage);
+    Debug.Log("🗣️ Target TTS language: " + ttsLanguage);
 
-    // Use UAP to say the translated string
-    UAP_AccessibilityManager.Say(text, true, true);
+    // 🔁 Request translation, then speak the result
+    StartCoroutine(MultiLanguageManager.Instance.TranslateText(text, languageCode, translated =>
+    {
+        if (!string.IsNullOrEmpty(translated))
+        {
+            Debug.Log("✅ Translated Text: " + translated);
+            UAP_AccessibilityManager.Say(translated, true, true); // Speak translated text
+        }
+        else
+        {
+            Debug.LogWarning("⚠️ No translated text received, falling back to original.");
+            UAP_AccessibilityManager.Say(text, true, true); // Fallback
+        }
+    }));
 }
+
 
 
 
