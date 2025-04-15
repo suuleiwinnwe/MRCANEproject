@@ -214,41 +214,27 @@ public class LayoutLearner : MonoBehaviour
     /// <summary>
     /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
     /// </summary>
-public void SpeakFeedbackVerbal(string text)
+    /// 
+
+
+
+public void SpeakFeedbackVerbal(string finalText)
 {
-    // Stop anything that was being spoken before
     StopVerbalFeedback();
 
-    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + text);
+    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
 
-    string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
-
-    string ttsLanguage = languageCode switch
+    if (!string.IsNullOrEmpty(finalText))
     {
-        "es" => "es-ES",
-        "zh" => "zh-CN",
-        "ru" => "ru-RU",
-        "tr" => "tr-TR",
-        _ => "en-US"
-    };
-
-    Debug.Log("🗣️ Target TTS language: " + ttsLanguage);
-
-    // 🔁 Request translation, then speak the result
-    StartCoroutine(MultiLanguageManager.Instance.TranslateText(text, languageCode, translated =>
+        UAP_AccessibilityManager.Say(finalText);  // Speak as-is
+    }
+    else
     {
-        if (!string.IsNullOrEmpty(translated))
-        {
-            Debug.Log("✅ Translated Text: " + translated);
-            UAP_AccessibilityManager.Say(translated, true, true); // Speak translated text
-        }
-        else
-        {
-            Debug.LogWarning("⚠️ No translated text received, falling back to original.");
-            UAP_AccessibilityManager.Say(text, true, true); // Fallback
-        }
-    }));
+        Debug.LogWarning("⚠️ Nothing to speak - input text was null or empty.");
+    }
 }
+
+
 
 
 
