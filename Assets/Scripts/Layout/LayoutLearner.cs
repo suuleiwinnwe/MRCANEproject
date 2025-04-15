@@ -216,27 +216,37 @@ public class LayoutLearner : MonoBehaviour
     /// </summary>
     public void SpeakFeedbackVerbal(string text)
 {
+    // Stop anything that was being spoken before
     StopVerbalFeedback();
 
-    if (!UAP_AccessibilityManager.IsSpeaking())
+    // Log to confirm it's being triggered
+    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + text);
+
+    // For testing, temporarily ignore IsSpeaking() and just always speak
+    // You can add this check back in later if you want
+    // if (!UAP_AccessibilityManager.IsSpeaking())
+
+    // Get current language from MultiLanguageManager
+    string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+
+    // Optional: Map to a more specific TTS language code (some TTS engines use this format)
+    string ttsLanguage = languageCode switch
     {
-        // Map Unity language codes to voice tags (depends on your system setup)
-        string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+        "es" => "es-ES",
+        "zh" => "zh-CN",
+        "ru" => "ru-RU",
+        "tr" => "tr-TR",
+        _ => "en-US"
+    };
 
-        // Example: Google/Apple TTS usually accept "en-US", "es-ES", etc.
-        string ttsLanguage = languageCode switch
-        {
-            "es" => "es-ES",
-            "zh" => "zh-CN",
-            "ru" => "ru-RU",
-            "tr" => "tr-TR",
-            _ => "en-US"
-        };
+    // To log the language being spoken for extra clarity
+    Debug.Log("🗣️ Speaking in language: " + ttsLanguage);
 
-        // 👇 This assumes your UAP plugin or system TTS respects voice/language setting
-        UAP_AccessibilityManager.Say(text, true, true, UAP_AudioQueue.EInterrupt.All, ttsLanguage);
-    }
+    // Use UAP to say the translated string
+    UAP_AccessibilityManager.Say(text, true, true);
 }
+
+
 
 
 
