@@ -1,0 +1,108 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.Networking;
+using Newtonsoft.Json;
+using System.Security.Cryptography;
+
+public class GoogleTTSManager : MonoBehaviour
+{
+    [Header("Path to your Service Account .json")]
+    public string serviceAccountPath = "SecureKeys/your-service-account.json";
+
+    private string accessToken;
+
+    [Serializable]
+    private class ServiceAccount
+    {
+        public string private_key;
+        public string client_email;
+        public string token_uri;
+    }
+
+    private ServiceAccount credentials;
+
+    private void Awake()
+    {
+        LoadServiceAccount();
+        StartCoroutine(GetAccessToken());
+    }
+
+    private void LoadServiceAccount()
+    {
+        string path = Path.Combine(Application.dataPath, "../" + serviceAccountPath);
+        if (File.Exists(path))
+        {
+            string json = File.ReadAllText(path);
+            credentials = JsonConvert.DeserializeObject<ServiceAccount>(json);
+            Debug.Log("✅ Service account loaded.");
+        }
+        else
+        {
+            Debug.LogError("❌ Service account file not found at: " + path);
+        }
+    }
+
+    private IEnumerator GetAccessToken()
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long exp = now + 3600;
+
+        var payload = new
+        {
+            iss = credentials.client_email,
+            scope = "https://www.googleapis.com/auth/cloud-platform",
+            aud = credentials.token_uri,
+            exp,
+            iat = now
+        };
+
+        string header = Base64UrlEncode("{\"alg\":\"RS256\",\"typ\":\"JWT\"}");
+        string claim = Base64UrlEncode(JsonConvert.SerializeObject(payload));
+        string data = $"{header}.{claim}";
+
+        var rsa = RSA.Create();
+        rsa.ImportFromPem(credentials.private_key.ToCharArray());
+
+        byte[] signatureBytes = rsa.SignData(Encoding.UTF8.GetBytes(data), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        string signature = Base64UrlEncode(signatureBytes);
+        string jwt = $"{data}.{signature}";
+
+        WWWForm form = new WWWForm();
+        form.AddField("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer");
+        form.AddField("assertion", jwt);
+
+        UnityWebRequest www = UnityWebRequest.Post(credentials.token_uri, form);
+        yield return www.SendWebRequest();
+
+        if (www.result == UnityWebRequest.Result.Success)
+        {
+            var json = JsonConvert.DeserializeObject<Dictionary<string, object>>(www.downloadHandler.text);
+            accessToken = json["access_token"].ToString();
+            Debug.Log("✅ Access token retrieved.");
+        }
+        else
+        {
+            Debug.LogError("❌ Failed to get access token: " + www.error);
+        }
+    }
+
+    private string Base64UrlEncode(string input)
+    {
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(input))
+                      .TrimEnd('=')
+                      .Replace('+', '-')
+                      .Replace('/', '_');
+    }
+
+    private string Base64UrlEncode(byte[] input)
+    {
+        return Convert.ToBase64String(input)
+                      .TrimEnd('=')
+                      .Replace('+', '-')
+                      .Replace('/', '_');
+    }
+}

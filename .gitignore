@@ -79,3 +79,17 @@ crashlytics-build.properties
 
 # Backup files for string replacer and undoer tools
 [Aa]ssets/[Ss]cripts/[Mm]ultiLanguage/[Ss]cene/
+
+
+
+
+
+
+
+# Prevent API key config from being pushed to GitHub
+api_config.json
+
+
+# Dont want my Key added to GitHub
+/SecureKeys/
+
