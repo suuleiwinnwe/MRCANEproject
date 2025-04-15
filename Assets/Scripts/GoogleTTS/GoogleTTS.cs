@@ -1,8 +1,11 @@
+// GoogleTTSManager.cs
+// This script handles Google Cloud Text-to-Speech using service account authentication.
+
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 using Newtonsoft.Json;
@@ -65,7 +68,14 @@ public class GoogleTTSManager : MonoBehaviour
         string data = $"{header}.{claim}";
 
         var rsa = RSA.Create();
-        rsa.ImportFromPem(credentials.private_key.ToCharArray());
+        string key = credentials.private_key
+            .Replace("-----BEGIN PRIVATE KEY-----", "")
+            .Replace("-----END PRIVATE KEY-----", "")
+            .Replace("\n", "")
+            .Replace("\\n", "");
+
+        byte[] privateKeyBytes = Convert.FromBase64String(key);
+        rsa.ImportPkcs8PrivateKey(new ReadOnlySpan<byte>(privateKeyBytes), out _);
 
         byte[] signatureBytes = rsa.SignData(Encoding.UTF8.GetBytes(data), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         string signature = Base64UrlEncode(signatureBytes);
