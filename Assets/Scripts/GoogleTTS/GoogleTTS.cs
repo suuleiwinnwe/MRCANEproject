@@ -1,6 +1,8 @@
 // GoogleTTSManager.cs
 // This script handles Google Cloud Text-to-Speech using service account authentication and plays the audio in Unity.
 
+
+/*
 using System;
 using System.IO;
 using System.Text;
@@ -171,3 +173,4 @@ public class GoogleTTSManager : MonoBehaviour
                       .Replace('/', '_');
     }
 }
+*/
