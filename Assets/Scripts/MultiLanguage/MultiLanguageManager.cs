@@ -200,47 +200,59 @@ public class MultiLanguageManager : MonoBehaviour
     // This method sends a POST request to Google's API and returns the translation.
     // ----------------------------------------------------------------------
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
+{
+    // Construct the API URL using your API key
+    string url = $"https://translation.googleapis.com/language/translate/v2?key={googleApiKey}";
+
+    // JSON request data
+    var requestData = new
     {
-        // Construct the API URL using your API key
-        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleApiKey}";
+        q = inputText,              // the text to translate
+        target = targetLanguage,    // target language code (e.g., "es", "ru", "tr")
+        format = "text"
+    };
 
-        // JSON request data
-        var requestData = new
-        {
-            q = inputText,         // the text you want to translate
-            target = targetLanguage, // target language code (e.g., "es", "fr", "zh")
-            format = "text"
-        };
+    // Convert request data to JSON string
+    string jsonData = JsonConvert.SerializeObject(requestData);
 
-        // Convert request data to JSON string
-        string jsonData = JsonConvert.SerializeObject(requestData);
+    // 💬 DEBUG: Log the full outgoing request details
+    Debug.Log("🌐 Sending translation request...");
+    Debug.Log("📡 Request URL: " + url);
+    Debug.Log("📤 JSON Body: " + jsonData);
+    Debug.Log("🔑 API Key present: " + (!string.IsNullOrEmpty(googleApiKey)));
 
-        // Create UnityWebRequest for POST
-        UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
-        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-        request.SetRequestHeader("Content-Type", "application/json");
+    // Create UnityWebRequest for POST
+    UnityWebRequest request = new UnityWebRequest(url, "POST");
+    byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+    request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+    request.downloadHandler = new DownloadHandlerBuffer();
+    request.SetRequestHeader("Content-Type", "application/json");
 
-        // Wait for response
-        yield return request.SendWebRequest();
+    // Wait for response
+    yield return request.SendWebRequest();
 
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            // ✅ Parse JSON response and get translated text
-            var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
-            string translatedText = response.data.translations[0].translatedText;
+    if (request.result == UnityWebRequest.Result.Success)
+    {
+        Debug.Log("✅ Translation API call successful.");
+        Debug.Log("📥 Raw response: " + request.downloadHandler.text);
 
-            // ✅ Pass translated result to callback
-            onTranslationComplete?.Invoke(translatedText);
-        }
-        else
-        {
-            // Log error if translation fails
-            Debug.LogError("Translation error: " + request.error);
-            onTranslationComplete?.Invoke("[Translation Failed]");
-        }
+        // ✅ Parse JSON response and get translated text
+        var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
+        string translatedText = response.data.translations[0].translatedText;
+
+        // ✅ Pass translated result to callback
+        onTranslationComplete?.Invoke(translatedText);
     }
+    else
+    {
+        // Log error if translation fails
+        Debug.LogError("❌ Translation API call failed.");
+        Debug.LogError("🧱 Error: " + request.error);
+        Debug.LogError("📥 Raw response: " + request.downloadHandler.text);
+        onTranslationComplete?.Invoke("[Translation Failed]");
+    }
+}
+
 
     // ----------------------------------------------------------------------
     // NEW: Helper Classes to Parse JSON Response from Google API
