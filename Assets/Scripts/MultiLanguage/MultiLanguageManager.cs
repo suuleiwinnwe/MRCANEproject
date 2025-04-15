@@ -28,9 +28,9 @@ public class MultiLanguageManager : MonoBehaviour
     public string CurrentLanguage { get; private set; } = "en";
     public Dictionary<string, string> Translations { get; private set; }
 
-    // REPLACED old googleApiKey with TWO new secure keys
-    private string googleTranslateApiKey; // <-- Translate key
-    private string googleTTSApiKey;       // <-- Text-to-Speech key
+    // These are the two keys loaded from api_config.json
+    private string googleTranslateApiKey;
+    private string googleTTSApiKey;
 
     private void Awake()
     {
@@ -39,7 +39,7 @@ public class MultiLanguageManager : MonoBehaviour
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            LoadApiKey(); //  Load both API keys
+            LoadApiKey(); //  Loads both keys
 
             CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en");
             Debug.Log($"Language loaded at startup: {CurrentLanguage}");
@@ -65,13 +65,13 @@ public class MultiLanguageManager : MonoBehaviour
 
                 if (config != null)
                 {
-                    googleTranslateApiKey = config.googleTranslateApiKey; //  Now using new property name
-                    googleTTSApiKey = config.googleTTSApiKey;             //  Load TTS key too
+                    googleTranslateApiKey = config.googleTranslateApiKey;
+                    googleTTSApiKey = config.googleTTSApiKey;
                     Debug.Log("✅ Google API keys loaded successfully.");
                 }
                 else
                 {
-                    Debug.LogError("❌ API keys missing in config.");
+                    Debug.LogError("❌ API config deserialization failed.");
                 }
             }
             catch (Exception e)
@@ -85,14 +85,15 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+    // Helper class to deserialize your config file
     [Serializable]
     private class ApiConfig
     {
-        public string googleTranslateApiKey; // Added for translation
-        public string googleTTSApiKey;       // Added for TTS
+        public string googleTranslateApiKey;
+        public string googleTTSApiKey;
     }
 
-    // Public getter to safely retrieve TTS key from other scripts
+    // Getter for use in LayoutLearner.cs , very important, DO NOT MOVE!
     public string GetTTSApiKey()
     {
         return googleTTSApiKey;
@@ -181,5 +182,67 @@ public class MultiLanguageManager : MonoBehaviour
         }
         return $"[MISSING: {key}]";
     }
-    
+
+    public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
+    {
+        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
+
+        var requestData = new
+        {
+            q = inputText,
+            target = targetLanguage,
+            format = "text"
+        };
+
+        string jsonData = JsonConvert.SerializeObject(requestData);
+
+        Debug.Log("🌐 Sending translation request...");
+        Debug.Log("📡 Request URL: " + url);
+        Debug.Log("📤 JSON Body: " + jsonData);
+        Debug.Log("🔑 Translate API Key present: " + (!string.IsNullOrEmpty(googleTranslateApiKey)));
+
+        UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log("✅ Translation API call successful.");
+            Debug.Log("📥 Raw response: " + request.downloadHandler.text);
+
+            var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
+            string translatedText = response.data.translations[0].translatedText;
+
+            onTranslationComplete?.Invoke(translatedText);
+        }
+        else
+        {
+            Debug.LogError("❌ Translation API call failed.");
+            Debug.LogError("🧱 Error: " + request.error);
+            Debug.LogError("📥 Raw response: " + request.downloadHandler.text);
+            onTranslationComplete?.Invoke("[Translation Failed]");
+        }
+    }
+
+    [Serializable]
+    public class Translation
+    {
+        public string translatedText;
+    }
+
+    [Serializable]
+    public class TranslationData
+    {
+        public List<Translation> translations;
+    }
+
+    [Serializable]
+    public class GoogleTranslateResponse
+    {
+        public TranslationData data;
+    }
 }
