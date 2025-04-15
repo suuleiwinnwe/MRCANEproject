@@ -222,17 +222,39 @@ public void SpeakFeedbackVerbal(string finalText)
 {
     StopVerbalFeedback();
 
-    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
+    Debug.Log("🔊 Speaking using Google TTS API: " + finalText);
 
-    if (!string.IsNullOrEmpty(finalText))
+    string languageCode = MultiLanguageManager.Instance.CurrentLanguage switch
     {
-        UAP_AccessibilityManager.Say(finalText);  // Speak as-is
-    }
-    else
+        "es" => "es-ES",
+        "fr" => "fr-FR",
+        "zh" => "zh-CN",
+        "ru" => "ru-RU",
+        "tr" => "tr-TR",
+        _ => "en-US"
+    };
+
+    string apiKey = typeof(MultiLanguageManager)
+        .GetField("googleApiKey", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+        .GetValue(MultiLanguageManager.Instance) as string;
+
+    StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(finalText, languageCode, apiKey, clip =>
     {
-        Debug.LogWarning("⚠️ Nothing to speak - input text was null or empty.");
-    }
+        if (clip != null)
+        {
+            AudioSource audioSource = GetComponent<AudioSource>();
+            if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+
+            audioSource.clip = clip;
+            audioSource.Play();
+        }
+        else
+        {
+            Debug.LogWarning("⚠️ Failed to synthesize or play translated speech.");
+        }
+    }));
 }
+
 
 
 
