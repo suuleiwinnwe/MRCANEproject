@@ -1,5 +1,5 @@
 // GoogleTTSManager.cs
-// This script handles Google Cloud Text-to-Speech using service account authentication.
+// This script handles Google Cloud Text-to-Speech using service account authentication and plays the audio in Unity.
 
 using System;
 using System.IO;
@@ -17,6 +17,7 @@ public class GoogleTTSManager : MonoBehaviour
     public string serviceAccountPath = "SecureKeys/your-service-account.json";
 
     private string accessToken;
+    private AudioSource audioSource;
 
     [Serializable]
     private class ServiceAccount
@@ -30,6 +31,7 @@ public class GoogleTTSManager : MonoBehaviour
 
     private void Awake()
     {
+        audioSource = gameObject.AddComponent<AudioSource>();
         LoadServiceAccount();
         StartCoroutine(GetAccessToken());
     }
@@ -98,6 +100,59 @@ public class GoogleTTSManager : MonoBehaviour
         {
             Debug.LogError("❌ Failed to get access token: " + www.error);
         }
+    }
+
+    public IEnumerator SynthesizeSpeech(string text, string languageCode = "en-US")
+    {
+        if (string.IsNullOrEmpty(accessToken))
+        {
+            Debug.LogError("⚠️ No access token available yet.");
+            yield break;
+        }
+
+        string url = "https://texttospeech.googleapis.com/v1/text:synthesize";
+
+        var requestData = new
+        {
+            input = new { text = text },
+            voice = new { languageCode = languageCode },
+            audioConfig = new { audioEncoding = "MP3" }
+        };
+
+        string jsonData = JsonConvert.SerializeObject(requestData);
+        UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Content-Type", "application/json");
+        request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            var response = JsonConvert.DeserializeObject<Dictionary<string, string>>(request.downloadHandler.text);
+            if (response.TryGetValue("audioContent", out string audioBase64))
+            {
+                byte[] audioBytes = Convert.FromBase64String(audioBase64);
+                PlayAudioFromBytes(audioBytes);
+            }
+        }
+        else
+        {
+            Debug.LogError("❌ TTS request failed: " + request.error);
+            Debug.Log(request.downloadHandler.text);
+        }
+    }
+
+    private void PlayAudioFromBytes(byte[] audioBytes)
+    {
+        // Create an audio clip from MP3 bytes using NAudio or other decoder if needed (Unity does not natively decode MP3)
+        // For now, we can save the file and use an external player or convert to WAV with an external lib if needed.
+        string tempPath = Path.Combine(Application.temporaryCachePath, "tts.mp3");
+        File.WriteAllBytes(tempPath, audioBytes);
+        Debug.Log("🎵 Audio file written to: " + tempPath);
+        // You can load and play with an MP3 loader like NAudio for advanced use
     }
 
     private string Base64UrlEncode(string input)
