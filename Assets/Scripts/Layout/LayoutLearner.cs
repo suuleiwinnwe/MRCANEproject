@@ -215,17 +215,29 @@ public class LayoutLearner : MonoBehaviour
     /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
     /// </summary>
     public void SpeakFeedbackVerbal(string text)
-    {
-        // if hit any new object and the name callout of another object is
-        // not finished, we manually cut that callout
-        StopVerbalFeedback();
+{
+    StopVerbalFeedback();
 
-        // play the new callout
-        if (!UAP_AccessibilityManager.IsSpeaking())
+    if (!UAP_AccessibilityManager.IsSpeaking())
+    {
+        // Map Unity language codes to voice tags (depends on your system setup)
+        string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+
+        // Example: Google/Apple TTS usually accept "en-US", "es-ES", etc.
+        string ttsLanguage = languageCode switch
         {
-            UAP_AccessibilityManager.Say(text, true, true, UAP_AudioQueue.EInterrupt.All);
-        }
+            "es" => "es-ES",
+            "zh" => "zh-CN",
+            "ru" => "ru-RU",
+            "tr" => "tr-TR",
+            _ => "en-US"
+        };
+
+        // 👇 This assumes your UAP plugin or system TTS respects voice/language setting
+        UAP_AccessibilityManager.Say(text, true, true, UAP_AudioQueue.EInterrupt.All, ttsLanguage);
     }
+}
+
 
 
     /// <summary>
