@@ -99,12 +99,7 @@ public class MultiLanguageManager : MonoBehaviour
         public string googleApiKey;
     }
 
-    // Remove this method - Not used yet
-    public string GetTraslation(string text)
-    {
-        string result = "";
-        return result;
-    }
+
 
 
     // Review up to this point
