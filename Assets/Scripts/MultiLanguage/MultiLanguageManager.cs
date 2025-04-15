@@ -52,38 +52,43 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-    private void LoadApiKey()
+private void LoadApiKey()
+{
+    string path = Path.Combine(Application.dataPath, "../api_config.json");
+
+    if (File.Exists(path))
     {
-        string path = Path.Combine(Application.dataPath, "../api_config.json");
-
-        if (File.Exists(path))
+        try
         {
-            try
-            {
-                string json = File.ReadAllText(path);
-                var config = JsonConvert.DeserializeObject<ApiConfig>(json);
+            string json = File.ReadAllText(path);
+            var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
-                if (config != null)
-                {
-                    googleTranslateApiKey = config.googleTranslateApiKey;
-                    googleTTSApiKey = config.googleTTSApiKey;
-                    Debug.Log("✅ Google API keys loaded successfully.");
-                }
-                else
-                {
-                    Debug.LogError("❌ API config deserialization failed.");
-                }
-            }
-            catch (Exception e)
+            if (config != null)
             {
-                Debug.LogError("Failed to read api_config.json: " + e.Message);
+                googleTranslateApiKey = config.googleTranslateApiKey;
+                googleTTSApiKey = config.googleTTSApiKey;
+
+                // ✅ Add this debug log here to test
+                Debug.Log("🟢 Loaded Translate Key: " + googleTranslateApiKey);
+
+                Debug.Log("✅ Google API keys loaded successfully.");
+            }
+            else
+            {
+                Debug.LogError("❌ API config deserialization failed.");
             }
         }
-        else
+        catch (Exception e)
         {
-            Debug.LogError("api_config.json not found.");
+            Debug.LogError("Failed to read api_config.json: " + e.Message);
         }
     }
+    else
+    {
+        Debug.LogError("api_config.json not found.");
+    }
+}
+
 
     // Helper class to deserialize your config file
     [Serializable]
