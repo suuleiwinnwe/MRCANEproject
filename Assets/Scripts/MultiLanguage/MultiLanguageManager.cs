@@ -56,6 +56,7 @@ private void LoadApiKey()
 {
     string path = Path.Combine(Application.dataPath, "../api_config.json");
 
+
     if (File.Exists(path))
     {
         try
@@ -63,13 +64,18 @@ private void LoadApiKey()
             string json = File.ReadAllText(path);
             var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
+
+            Debug.Log("📥 Raw JSON config: " + json); // This is to attempt to debug why the key is not loading
+
+
             if (config != null)
             {
                 googleTranslateApiKey = config.googleTranslateApiKey;
                 googleTTSApiKey = config.googleTTSApiKey;
 
-                // ✅ Add this debug log here to test
-                Debug.Log("🟢 Loaded Translate Key: " + googleTranslateApiKey);
+                // debug log here to test
+
+                Debug.Log("🔑 Loaded Translate Key: " + googleTranslateApiKey);
 
                 Debug.Log("✅ Google API keys loaded successfully.");
             }
@@ -190,7 +196,7 @@ private void LoadApiKey()
 
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
     {
-        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
+        string url = $"https://translation.googleapis.com/language/translate/v2?key=googleTranslateApiKey=";
 
         var requestData = new
         {
