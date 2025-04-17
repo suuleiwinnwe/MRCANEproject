@@ -194,7 +194,7 @@ public class SettingsMenu : MonoBehaviour
             {
                 "English" => "en",
                 "Spanish" => "es",
-                "Chinese" => "zh",
+                "Chinese" => "cmn-CN", // Updated to match Google TTS
                 "Turkish" => "tr",  // NEW: We are adding these languages for now for testing
                 "Russian" => "ru",  // NEW: We are adding these languages for now for testing
                 _ => "en"
@@ -322,7 +322,7 @@ public class SettingsMenu : MonoBehaviour
         {
             "English" => "en",
             "Spanish" => "es",
-            "Chinese" => "zh",
+            "Chinese" => "cmn-CN", // Updated to match Google TTS
             "Turkish" => "tr",
             "Russian" => "ru",
             _ => "en"
