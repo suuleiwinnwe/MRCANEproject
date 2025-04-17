@@ -11,43 +11,43 @@ public class SettingsMenu : MonoBehaviour
     Text speechRateTextBoard;                            // The text board which show the speech rate to user
     Dropdown measureSystemDrop;                          // The dropdown list that for selecting which measurement system to use in this App
     Toggle useInstructionToggle;                         // Toggle for selecting to use in-game instruction system or not
-    Dropdown moveControlModeDrop;
-    Dropdown languageDropdown;
-    MultiLanguageManager multiLanguageManager;
+    Dropdown moveControlModeDrop;                        // Dropdown for selecting movement control mode
+    Dropdown languageDropdown;                           // Dropdown for selecting language
+    MultiLanguageManager multiLanguageManager;           // Reference to the MultiLanguageManager for handling translations
 
     public static string headControlChoice = "Airpod";   // [Default = "Airpod"] how to control avatar's head rotation
     public static string measureSystem = "US";           // [Valid value: "US" or "Imperial". Default = US] The default measurement system in this App is "US"
-    public static bool useInstruction = false;            // [Default = TRUE] indicates whether allow to use instruction system or not
-    public static string moveControlChoice = "Touch";
-    public static string languageChoice = "en";
+    public static bool useInstruction = false;           // [Default = FALSE] indicates whether to allow using the instruction system or not
+    public static string moveControlChoice = "Touch";    // [Default = "Touch"] how to control movement
+    public static string languageChoice = "en";          // [Default = "en"] the default language code
 
     /* A Dictionary records "speed Thresholds for detecting
      * head nodding". The values are different when user
-     * select different value for "headControlChoice" */
+     * selects different values for "headControlChoice" */
     static Dictionary<string, float> nodSpeedDict = new()
     { { "Airpod", 80f }, { "ARFace", 40f } };         
 
     /* Dynamically provide App speech rate for 
-     * different platform. At a same speech rate
+     * different platforms. At the same speech rate
      * number, the speaking speed is actually 
-     * different on different platform. */
+     * different on different platforms. */
 #if UNITY_EDITOR
-    public static int appSpeechRate = 70;                // [Default = 70] The default speech rate set by our App on Unity Editor. We need this, otherwise when App start, the speechRate will be set to 70, which is UAP's default value
+    public static int appSpeechRate = 70;                // [Default = 70] The default speech rate set by our App on Unity Editor. We need this, otherwise when App starts, the speechRate will be set to 70, which is UAP's default value
 #endif
 
 #if UNITY_IOS && !UNITY_EDITOR
-    public static int appSpeechRate = 60;                // [Default = 60] The default speech rate set by our App on IOS platform.
+    public static int appSpeechRate = 60;                // [Default = 60] The default speech rate set by our App on iOS platform.
 #endif
 
     /* Variable shows whether the SettingMenu scene has been activated at least once or not. 
      * If it has been activated at least once ===> TRUE. Otherwise ===> FALSE 
-     * It will be used in "HeadRotateSetting.cs" script to print the source of "headControlChoice" ===> it's value is "Default" or "User choice"
+     * It will be used in "HeadRotateSetting.cs" script to print the source of "headControlChoice" ===> its value is "Default" or "User choice"
      */
     static public bool beenActivated = false;
 
     /// <summary>
     /// Function called when the Setting Menu starts.
-    /// Setting Menu starts everytime when entering the setting menu scene from the main menu
+    /// Setting Menu starts every time when entering the setting menu scene from the main menu
     /// </summary>
     private void Start()
     {
@@ -55,12 +55,8 @@ public class SettingsMenu : MonoBehaviour
         /* When starting Setting Menu scene, the status of toggleGroup will be set to default.
         /* Now the default is: "UseAirpod is checked" and "UseARFace is unchecked" */
 
-        /* once SettingMenu is activated, update the "beenActivated" variable */
+        /* Once SettingMenu is activated, update the "beenActivated" variable */
         beenActivated = true;
-
-        /* call out which menu it is */
-        //string welcomeText = "Welcome to Setting Menu";
-        //GetComponent<VerbalManager_General>().Speak(welcomeText);
 
         /* Initialize important variables */
         InitVariables();
@@ -73,23 +69,24 @@ public class SettingsMenu : MonoBehaviour
         LoadSaveMoveControlChoice();
         LoadSavedLanguageChoice();
 
+        /* Speak the welcome text */
         string welcomeText = multiLanguageManager.GetString("SettingsMenu.cs_24");
         GetComponent<VerbalManager_General>().Speak(welcomeText);
         Debug.Log(welcomeText);
     }
 
     /// <summary>
-    /// Function enables immediately apply new speech rate when user updates the rate in settingsMenu scene
+    /// Function enables immediately applying new speech rate when user updates the rate in settingsMenu scene
     /// </summary>
     private void Update()
     {
-        /* Modifiy UAP's speech rate if the speech rate in SettingsMenu.cs is changed */
+        /* Modify UAP's speech rate if the speech rate in SettingsMenu.cs is changed */
         if (UAP_AccessibilityManager.GetSpeechRate() != appSpeechRate)
             UAP_AccessibilityManager.SetSpeechRate(appSpeechRate);
     }
 
     /// <summary>
-    /// Function initialize member variables of this class as preparation
+    /// Function initializes member variables of this class as preparation
     /// </summary>
     void InitVariables()
     {
@@ -109,7 +106,7 @@ public class SettingsMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Function set the saved "headControlChoice" value to the dropdown list
+    /// Function sets the saved "headControlChoice" value to the dropdown list
     /// </summary>
     void LoadSavedHeadControlChoice()
     {
@@ -125,13 +122,16 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Function sets the saved "moveControlChoice" value to the dropdown list
+    /// </summary>
     void LoadSaveMoveControlChoice()
     {
         moveControlChoice = PlayerPrefs.GetString("MoveControlMode", "Touch");
         List<Dropdown.OptionData> options = moveControlModeDrop.options;
-        for(int i = 0; i < options.Count; ++i)
+        for (int i = 0; i < options.Count; ++i)
         {
-            if(options[i].text == moveControlChoice)
+            if (options[i].text == moveControlChoice)
             {
                 moveControlModeDrop.value = i;
                 break;
@@ -140,7 +140,7 @@ public class SettingsMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Function set the saved "appSpeechRate" value to the slider on UI to reflect the previous user's choice
+    /// Function sets the saved "appSpeechRate" value to the slider on UI to reflect the previous user's choice
     /// </summary>
     void LoadSavedSpeechRateChoice()
     {
@@ -152,7 +152,7 @@ public class SettingsMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Function set the saved "MeasureSystem" value to the dropdown list
+    /// Function sets the saved "MeasureSystem" value to the dropdown list
     /// </summary>
     void LoadSavedMeasureSystemChoice()
     {
@@ -169,35 +169,30 @@ public class SettingsMenu : MonoBehaviour
     }
 
     /// <summary>
-    /// Function set the saved "useInstruction" value to the toggle
+    /// Function sets the saved "useInstruction" value to the toggle
     /// </summary>
     void LoadSavedUseInstructionChoice()
     {
-        if (useInstruction)
-            useInstructionToggle.isOn = true;
-        else
-            useInstructionToggle.isOn = false;
+        useInstructionToggle.isOn = useInstruction;
     }
 
     /// <summary>
-    /// Function set the saved "languageChoice" value to the dropdown list
+    /// Function sets the saved "languageChoice" value to the dropdown list
     /// </summary>
     void LoadSavedLanguageChoice()
     {
-        // Load the saved language code from PlayerPrefs
-        string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en");
+        string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en-US");
 
-        // Match the dropdown to the saved language code
         for (int i = 0; i < languageDropdown.options.Count; i++)
         {
             string languageCode = languageDropdown.options[i].text switch
             {
-                "English" => "en",
-                "Spanish" => "es",
-                "Chinese" => "cmn-CN", // Updated to match Google TTS
-                "Turkish" => "tr",  // NEW: We are adding these languages for now for testing
-                "Russian" => "ru",  // NEW: We are adding these languages for now for testing
-                _ => "en"
+                "English" => "en-US",
+                "Spanish" => "es-ES",
+                "Chinese" => "cmn-CN",
+                "Turkish" => "tr-TR",
+                "Russian" => "ru-RU",
+                _ => "en-US"
             };
 
             if (languageCode == savedLanguageCode)
@@ -207,9 +202,7 @@ public class SettingsMenu : MonoBehaviour
             }
         }
 
-        // Apply the language using MultiLanguageManager
         multiLanguageManager.SwitchLanguage(savedLanguageCode);
-
         Debug.Log($"Language dropdown set to: {savedLanguageCode}");
     }
 
@@ -234,30 +227,26 @@ public class SettingsMenu : MonoBehaviour
     /// </summary>
     public void SetHeadControl()
     {
-        /* Set the head rotation control choice */
         int choiceIdx = headRotateModeDrop.value;
         string newChoice = headRotateModeDrop.options[choiceIdx].text;
         bool isSame = headControlChoice == newChoice;
         headControlChoice = newChoice;
 
-        /* Change "nodSpeedThreshold" in advancedSettingsMenu based on different head rotation control mode. 
-         * Explaination ===> Head rotation speed on x-axis is slower when using ARFace comparing to Airpod. 
-         * To make the experience the same when using these two modes, we need to do this adjustment.
-         * Only do the update below when the "headControlChoice" is changed to a different value */
         if (!isSame)
             AdvancedSettingsMenu.nodSpeedThreshold = nodSpeedDict[headControlChoice];
 
-        /* Log the message */
         Debug.Log($"User chooses to use {headControlChoice} to control head rotation!");
     }
 
+    /// <summary>
+    /// Function uses the value in the MoveControlModeDropdown to set the "moveControlChoice" value in this class
+    /// </summary>
     public void SetMoveControl()
     {
         int choiceIdx = moveControlModeDrop.value;
         moveControlChoice = moveControlModeDrop.options[choiceIdx].text;
         PlayerPrefs.SetString("MoveControlMode", moveControlChoice);
 
-        /* Log the message */
         Debug.Log($"User chooses to use {moveControlChoice} to control Movement!");
     }
 
@@ -266,13 +255,9 @@ public class SettingsMenu : MonoBehaviour
     /// </summary>
     public void SetSpeechRate()
     {
-        /* Set the speech rate */
         appSpeechRate = (int)speechRateSlider.value;
-
-        /* Update the visualization of speech rate */
         speechRateTextBoard.text = appSpeechRate.ToString();
 
-        /* Log the message */
         Debug.Log($"User chooses to set App Speech Rate to {appSpeechRate}.");
     }
 
@@ -281,11 +266,9 @@ public class SettingsMenu : MonoBehaviour
     /// </summary>
     public void SetMeasureSystem()
     {
-        /* Set the measurement choice */
         int choiceIdx = measureSystemDrop.value;
         measureSystem = measureSystemDrop.options[choiceIdx].text;
 
-        /* Log the message */
         Debug.Log($"User chooses to use '{measureSystem}' measurement system.");
     }
 
@@ -307,6 +290,9 @@ public class SettingsMenu : MonoBehaviour
         GetComponent<VerbalManager_General>().Speak(message);
     }
 
+    /// <summary>
+    /// Function uses the value in the LanguageDropdown to set the "languageChoice" value in this class
+    /// </summary>
     public void SetLanguage()
     {
         if (languageDropdown == null || multiLanguageManager == null)
@@ -320,12 +306,12 @@ public class SettingsMenu : MonoBehaviour
 
         string languageCode = selectedLanguage switch
         {
-            "English" => "en",
-            "Spanish" => "es",
-            "Chinese" => "cmn-CN", // Updated to match Google TTS
-            "Turkish" => "tr",
-            "Russian" => "ru",
-            _ => "en"
+            "English" => "en-US",
+            "Spanish" => "es-ES",
+            "Chinese" => "cmn-CN",
+            "Turkish" => "tr-TR",
+            "Russian" => "ru-RU",
+            _ => "en-US"
         };
 
         if (multiLanguageManager.CurrentLanguage != languageCode)
@@ -336,7 +322,6 @@ public class SettingsMenu : MonoBehaviour
 
             Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
 
-            // Call TranslateAndSpeak to read out the new language
             multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
         }
     }
