@@ -14,9 +14,10 @@ public class GoogleTextToSpeech : MonoBehaviour
     private static readonly Dictionary<string, string> LanguageVoiceMap = new Dictionary<string, string>
     {
         { "en-US", "en-US-Standard-B" }, // English (US)
-        { "es-ES", "es-ES-Standard-A" }, // Spanish (Spain)
-        { "fr-FR", "fr-FR-Standard-A" }, // French (France)
-        { "de-DE", "de-DE-Standard-A" }  // German (Germany)
+        { "es-ES", "es-ES-Chirp3-HD-Aoede" }, // Spanish (Spain)
+        { "ch-CH", "cmn-CN-Chirp3-HD-Aoede" },    // Chinese (mandarin)
+        { "tr-TR", "tr-TR-Chirp3-HD-Aoede" },  // Turkish
+         { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }   //Russian
         // Add more languages as needed
     };
 
@@ -119,3 +120,8 @@ public class GoogleTextToSpeech : MonoBehaviour
         }
     }
 }
+
+
+
+
+
