@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class SettingsMenu : MonoBehaviour
 {
     Dropdown headRotateModeDrop;                         // The dropdown list that for selecting which mode (Airpod or ARFace) is used to control head rotation in this App
-    Slider speechRateSlider;                             // Slider for selecting speech rate
+    Slider speechRateSlider;                              // Slider for selecting speech rate
     Text speechRateTextBoard;                            // The text board which show the speech rate to user
     Dropdown measureSystemDrop;                          // The dropdown list that for selecting which measurement system to use in this App
     Toggle useInstructionToggle;                         // Toggle for selecting to use in-game instruction system or not
@@ -45,7 +45,6 @@ public class SettingsMenu : MonoBehaviour
      */
     static public bool beenActivated = false;
 
-
     /// <summary>
     /// Function called when the Setting Menu starts.
     /// Setting Menu starts everytime when entering the setting menu scene from the main menu
@@ -79,7 +78,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
-
     /// <summary>
     /// Function enables immediately apply new speech rate when user updates the rate in settingsMenu scene
     /// </summary>
@@ -89,7 +87,6 @@ public class SettingsMenu : MonoBehaviour
         if (UAP_AccessibilityManager.GetSpeechRate() != appSpeechRate)
             UAP_AccessibilityManager.SetSpeechRate(appSpeechRate);
     }
-
 
     /// <summary>
     /// Function initialize member variables of this class as preparation
@@ -110,7 +107,6 @@ public class SettingsMenu : MonoBehaviour
             Debug.LogError("MultiLanguageManager not found in the scene.");
         }
     }
-
 
     /// <summary>
     /// Function set the saved "headControlChoice" value to the dropdown list
@@ -143,7 +139,6 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
-
     /// <summary>
     /// Function set the saved "appSpeechRate" value to the slider on UI to reflect the previous user's choice
     /// </summary>
@@ -155,7 +150,6 @@ public class SettingsMenu : MonoBehaviour
         /* Also set the text board to reflect the saved value */
         speechRateTextBoard.text = appSpeechRate.ToString();
     }
-
 
     /// <summary>
     /// Function set the saved "MeasureSystem" value to the dropdown list
@@ -174,7 +168,6 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
-
     /// <summary>
     /// Function set the saved "useInstruction" value to the toggle
     /// </summary>
@@ -186,7 +179,9 @@ public class SettingsMenu : MonoBehaviour
             useInstructionToggle.isOn = false;
     }
 
-
+    /// <summary>
+    /// Function set the saved "languageChoice" value to the dropdown list
+    /// </summary>
     void LoadSavedLanguageChoice()
     {
         // Load the saved language code from PlayerPrefs
@@ -218,9 +213,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log($"Language dropdown set to: {savedLanguageCode}");
     }
 
-
-
-
     /// <summary>
     /// Function brings user back to the MainMenu
     /// </summary>
@@ -229,7 +221,6 @@ public class SettingsMenu : MonoBehaviour
         SceneManager.LoadScene("MainMenu");
     }
 
-
     /// <summary>
     /// Function brings user to the Advanced Settings Menu
     /// </summary>
@@ -237,7 +228,6 @@ public class SettingsMenu : MonoBehaviour
     {
         SceneManager.LoadScene("AdvancedSettingsMenu");
     }
-
 
     /// <summary>
     /// Function uses the value in the HeadRotateModeDropdown to set the "headControlChoice" value in this class
@@ -271,7 +261,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log($"User chooses to use {moveControlChoice} to control Movement!");
     }
 
-
     /// <summary>
     /// Function uses the value on the SpeechRateSlider to set the "appSpeechRate" variable in this class 
     /// </summary>
@@ -287,7 +276,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log($"User chooses to set App Speech Rate to {appSpeechRate}.");
     }
 
-
     /// <summary>
     /// Function uses the value in the MeasureSystemDropdown to set the "measureSystem" value in this class
     /// </summary>
@@ -301,7 +289,6 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log($"User chooses to use '{measureSystem}' measurement system.");
     }
 
-
     /// <summary>
     /// Function uses the value in the UseInstructionToggle to set the "useInstruction" variable in this class
     /// </summary>
@@ -310,17 +297,15 @@ public class SettingsMenu : MonoBehaviour
         useInstruction = useInstructionToggle.isOn;
     }
 
-
     /// <summary>
     /// Function plays a sample sentence after user changes the UAP speech rate
     /// Will be called as a callback function under the "Accessible Slider"
     /// </summary>
     public void PlaySampleSentence()
     {
-        string messge = "Sample Sentence: To do shorelining in this app, you also need to constantly slide your cane from 'right to left' and 'left to right' to identify the change of sliding pattern.";
-        GetComponent<VerbalManager_General>().Speak(messge);
+        string message = "Sample Sentence: To do shorelining in this app, you also need to constantly slide your cane from 'right to left' and 'left to right' to identify the change of sliding pattern.";
+        GetComponent<VerbalManager_General>().Speak(message);
     }
-
 
     public void SetLanguage()
     {
@@ -333,31 +318,26 @@ public class SettingsMenu : MonoBehaviour
         int selectedIndex = languageDropdown.value;
         string selectedLanguage = languageDropdown.options[selectedIndex].text;
 
-        // Map the language name to its code
         string languageCode = selectedLanguage switch
         {
             "English" => "en",
             "Spanish" => "es",
             "Chinese" => "zh",
-            "Turkish" => "tr",  // NEW: We are adding these languages for now for testing    We are adding these to match the top options
-            "Russian" => "ru",  //  This will also set the language to the new selections 
-            _ => "en" // Default to English
+            "Turkish" => "tr",
+            "Russian" => "ru",
+            _ => "en"
         };
 
-        // Switch the language only if it's different
         if (multiLanguageManager.CurrentLanguage != languageCode)
         {
             multiLanguageManager.SwitchLanguage(languageCode);
-
-            // Save the language code, not the name
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
 
             Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+
+            // Call TranslateAndSpeak to read out the new language
+            multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
         }
     }
-
-
-
 }
-

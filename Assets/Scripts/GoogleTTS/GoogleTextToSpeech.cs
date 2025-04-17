@@ -54,7 +54,11 @@ public class GoogleTextToSpeech : MonoBehaviour
         string jsonBody = JsonConvert.SerializeObject(requestObj);
         byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
 
-        UnityWebRequest request = new UnityWebRequest(TTS_API_URL + apiKey, "POST");
+        string requestUrl = TTS_API_URL + apiKey;
+        Debug.Log($"📡 Sending request to: {requestUrl}");
+        Debug.Log($"📤 JSON Body: {jsonBody}");
+
+        UnityWebRequest request = new UnityWebRequest(requestUrl, "POST");
         request.uploadHandler = new UploadHandlerRaw(bodyRaw);
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Content-Type", "application/json");
