@@ -4,10 +4,21 @@ using System.Collections;
 using System.Text;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 
 public class GoogleTextToSpeech : MonoBehaviour
 {
     private const string TTS_API_URL = "https://texttospeech.googleapis.com/v1/text:synthesize?key=";
+
+    // Map of language codes to voice names
+    private static readonly Dictionary<string, string> LanguageVoiceMap = new Dictionary<string, string>
+    {
+        { "en-US", "en-US-Standard-B" }, // English (US)
+        { "es-ES", "es-ES-Standard-A" }, // Spanish (Spain)
+        { "fr-FR", "fr-FR-Standard-A" }, // French (France)
+        { "de-DE", "de-DE-Standard-A" }  // German (Germany)
+        // Add more languages as needed
+    };
 
     [Serializable]
     private class Input
@@ -44,10 +55,13 @@ public class GoogleTextToSpeech : MonoBehaviour
 
     public static IEnumerator SynthesizeSpeech(string text, string languageCode, string apiKey, Action<AudioClip> onComplete)
     {
+        // Get the appropriate voice name for the language code
+        string voiceName = LanguageVoiceMap.ContainsKey(languageCode) ? LanguageVoiceMap[languageCode] : "en-US-Standard-B";
+
         var requestObj = new TTSRequest
         {
             input = new Input { text = text },
-            voice = new Voice { languageCode = languageCode },
+            voice = new Voice { languageCode = languageCode, name = voiceName },
             audioConfig = new AudioConfig { audioEncoding = "MP3" }
         };
 
@@ -74,22 +88,33 @@ public class GoogleTextToSpeech : MonoBehaviour
             System.IO.File.WriteAllBytes(path, audioData);
 
             UnityWebRequest audioRequest = UnityWebRequestMultimedia.GetAudioClip("file://" + path, AudioType.MPEG);
+
             yield return audioRequest.SendWebRequest();
+
+            AudioClip clip = null;
 
             if (audioRequest.result == UnityWebRequest.Result.Success)
             {
-                AudioClip clip = DownloadHandlerAudioClip.GetContent(audioRequest);
-                onComplete?.Invoke(clip);
+                try
+                {
+                    clip = DownloadHandlerAudioClip.GetContent(audioRequest);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"❌ Error processing audio request: {ex.Message}");
+                }
             }
             else
             {
                 Debug.LogError("❌ Failed to load audio clip: " + audioRequest.error);
-                onComplete?.Invoke(null);
             }
+
+            onComplete?.Invoke(clip);
         }
         else
         {
-            Debug.LogError("❌ Google TTS API Error: " + request.error);
+            Debug.LogError($"❌ Google TTS API Error: {request.error}");
+            Debug.LogError($"📥 Response: {request.downloadHandler.text}");
             onComplete?.Invoke(null);
         }
     }
