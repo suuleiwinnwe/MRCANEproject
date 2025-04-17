@@ -26,22 +26,30 @@ public class TTSManager : MonoBehaviour
     }
 
     public void Speak(string text, string languageCode, string apiKey)
+{
+    if (string.IsNullOrEmpty(languageCode))
     {
-        StopSpeaking(); // Optional: clear overlap
-        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(text, languageCode, apiKey, clip =>
-        {
-            if (clip != null)
-            {
-                audioSource.clip = clip;
-                audioSource.Play();
-                Debug.Log("🔊 TTSManager: Playback started.");
-            }
-            else
-            {
-                Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
-            }
-        }));
+        Debug.LogError("❌ TTSManager: Invalid language code. Defaulting to 'en-US'.");
+        languageCode = "en-US"; // Fallback to English
     }
+
+    Debug.Log($"🗣️ TTSManager: Speaking in language '{languageCode}' with text: {text}");
+
+    StopSpeaking(); // Optional: clear overlap
+    Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(text, languageCode, apiKey, clip =>
+    {
+        if (clip != null)
+        {
+            audioSource.clip = clip;
+            audioSource.Play();
+            Debug.Log("🔊 TTSManager: Playback started.");
+        }
+        else
+        {
+            Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
+        }
+    }));
+}
 
     public void StopSpeaking()
     {
