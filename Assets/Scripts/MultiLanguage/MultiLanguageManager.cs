@@ -126,6 +126,8 @@ public class MultiLanguageManager : MonoBehaviour
             _ => languageCode // Use the provided code if already normalized
         };
 
+        // Stop any ongoing speech when switching languages
+        TTSManager.Instance.StopSpeaking(); // Ensure no overlap with previous language
         if (CurrentLanguage != languageCode)
         {
             CurrentLanguage = languageCode;

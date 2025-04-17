@@ -70,8 +70,9 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedLanguageChoice();
 
         /* Speak the welcome text */
-        string welcomeText = multiLanguageManager.GetString("SettingsMenu.cs_24");
-        GetComponent<VerbalManager_General>().Speak(welcomeText);
+        // Fetch the welcome text dynamically based on the current language
+        string welcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!"); // Replace with the appropriate key for translation
+        GetComponent<VerbalManager_General>().Speak(welcomeText); // Speak the translated welcome text
         Debug.Log(welcomeText);
     }
 
@@ -294,35 +295,37 @@ public class SettingsMenu : MonoBehaviour
     /// Function uses the value in the LanguageDropdown to set the "languageChoice" value in this class
     /// </summary>
     public void SetLanguage()
+{
+    if (languageDropdown == null || multiLanguageManager == null)
     {
-        if (languageDropdown == null || multiLanguageManager == null)
-        {
-            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
-            return;
-        }
-
-        int selectedIndex = languageDropdown.value;
-        string selectedLanguage = languageDropdown.options[selectedIndex].text;
-
-        string languageCode = selectedLanguage switch
-        {
-            "English" => "en-US",
-            "Spanish" => "es-ES",
-            "Chinese" => "cmn-CN",
-            "Turkish" => "tr-TR",
-            "Russian" => "ru-RU",
-            _ => "en-US"
-        };
-
-        if (multiLanguageManager.CurrentLanguage != languageCode)
-        {
-            multiLanguageManager.SwitchLanguage(languageCode);
-            PlayerPrefs.SetString("SelectedLanguage", languageCode);
-            PlayerPrefs.Save();
-
-            Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
-
-            multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
-        }
+        Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+        return;
     }
+
+    int selectedIndex = languageDropdown.value;
+    string selectedLanguage = languageDropdown.options[selectedIndex].text;
+
+    // Map dropdown text to language codes
+    string languageCode = selectedLanguage switch
+    {
+        "English" => "en-US",
+        "Spanish" => "es-ES",
+        "Chinese" => "cmn-CN",
+        "Turkish" => "tr-TR",
+        "Russian" => "ru-RU",
+        _ => "en-US"
+    };
+
+    if (multiLanguageManager.CurrentLanguage != languageCode)
+    {
+        multiLanguageManager.SwitchLanguage(languageCode);
+        PlayerPrefs.SetString("SelectedLanguage", languageCode);
+        PlayerPrefs.Save();
+
+        Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+
+        // Call TranslateAndSpeak to read out the new language
+        multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
+    }
+}
 }
