@@ -23,18 +23,19 @@ public class VerbalManager_General : MonoBehaviour
     /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
     /// </summary>
     public void Speak(string text)
+{
+    try
     {
-        /* Use Try...Finally to prevent potential "Process..." error from StopSpeak() */
-        try
-        {
-            StopSpeak();
-        }
-        finally
-        {
-            if (!UAP_AccessibilityManager.IsSpeaking())
-                UAP_AccessibilityManager.Say(text, false, true, UAP_AudioQueue.EInterrupt.All);
-        }
+        StopSpeak();
     }
+    finally
+    {
+        if (!UAP_AccessibilityManager.IsSpeaking())
+            UAP_AccessibilityManager.Say(text, false, true, UAP_AudioQueue.EInterrupt.All);
+    }
+}
+
+
 
 
     /// <summary>
@@ -146,7 +147,8 @@ public class VerbalManager_General : MonoBehaviour
         activenessController.DisableOtherObjs();
 
         /* Speak the text and implement actions in a callback function*/
-        SpeakWaitAndCallback(text, () => {
+        SpeakWaitAndCallback(text, () =>
+        {
             /* After finishing speaking, activate objects */
             activenessController.EnableOtherObjs();
         });
