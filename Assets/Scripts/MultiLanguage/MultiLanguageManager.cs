@@ -52,48 +52,50 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-private void LoadApiKey()
-{
-    string path = Path.Combine(Application.dataPath, "../api_config.json");
-
-
-    if (File.Exists(path))
+    private void LoadApiKey()
     {
-        try
+        string path = Path.Combine(Application.dataPath, "../api_config.json");
+
+
+        if (File.Exists(path))
         {
-            string json = File.ReadAllText(path);
-            var config = JsonConvert.DeserializeObject<ApiConfig>(json);
-
-
-            Debug.Log("📥 Raw JSON config: " + json); // This is to attempt to debug why the key is not loading
-
-
-            if (config != null)
+            try
             {
-                googleTranslateApiKey = config.googleTranslateApiKey;
-                googleTTSApiKey = config.googleTTSApiKey;
+                string json = File.ReadAllText(path);
+                var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
-                // debug log here to test
 
-                Debug.Log("🔑 Loaded Translate Key: " + googleTranslateApiKey);
+                Debug.Log("📥 Raw JSON config: " + json); // This is to attempt to debug why the key is not loading
 
-                Debug.Log("✅ Google API keys loaded successfully.");
+
+                if (config != null)
+                {
+                    googleTranslateApiKey = config.googleTranslateApiKey;
+
+
+                    googleTTSApiKey = config.googleTTSApiKey;
+
+                    // debug log here to test
+
+                    Debug.Log("🔑 Loaded Translate Key: " + googleTranslateApiKey);
+
+                    Debug.Log("✅ Google API keys loaded successfully.");
+                }
+                else
+                {
+                    Debug.LogError("❌ API config deserialization failed.");
+                }
             }
-            else
+            catch (Exception e)
             {
-                Debug.LogError("❌ API config deserialization failed.");
+                Debug.LogError("Failed to read api_config.json: " + e.Message);
             }
         }
-        catch (Exception e)
+        else
         {
-            Debug.LogError("Failed to read api_config.json: " + e.Message);
+            Debug.LogError("api_config.json not found.");
         }
     }
-    else
-    {
-        Debug.LogError("api_config.json not found.");
-    }
-}
 
 
     // Helper class to deserialize your config file
@@ -196,16 +198,22 @@ private void LoadApiKey()
 
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
     {
-        string url = $"https://translation.googleapis.com/language/translate/v2?key=googleTranslateApiKey=";
+        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
 
-        var requestData = new
-        {
-            q = inputText,
-            target = targetLanguage,
-            format = "text"
-        };
+
+
+
+        Dictionary<string, string> requestData = new Dictionary<string, string>
+{
+          { "q", inputText },
+          { "target", targetLanguage },
+          { "format", "text" }
+};
 
         string jsonData = JsonConvert.SerializeObject(requestData);
+
+
+
 
         Debug.Log("🌐 Sending translation request...");
         Debug.Log("📡 Request URL: " + url);

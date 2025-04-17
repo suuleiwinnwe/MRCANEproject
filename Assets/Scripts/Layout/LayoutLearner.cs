@@ -220,9 +220,7 @@ public class LayoutLearner : MonoBehaviour
 
 public void SpeakFeedbackVerbal(string finalText)
 {
-    StopVerbalFeedback();
-
-    Debug.Log("🔊 Speaking using Google TTS API: " + finalText);
+    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
 
     string languageCode = MultiLanguageManager.Instance.CurrentLanguage switch
     {
@@ -234,26 +232,12 @@ public void SpeakFeedbackVerbal(string finalText)
         _ => "en-US"
     };
 
-    string apiKey = typeof(MultiLanguageManager)
-        .GetField("googleApiKey", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-        .GetValue(MultiLanguageManager.Instance) as string;
+    string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
 
-    StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(finalText, languageCode, apiKey, clip =>
-    {
-        if (clip != null)
-        {
-            AudioSource audioSource = GetComponent<AudioSource>();
-            if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
-
-            audioSource.clip = clip;
-            audioSource.Play();
-        }
-        else
-        {
-            Debug.LogWarning("⚠️ Failed to synthesize or play translated speech.");
-        }
-    }));
+    TTSManager.Instance.Speak(finalText, languageCode, apiKey);
 }
+
+
 
 
 
