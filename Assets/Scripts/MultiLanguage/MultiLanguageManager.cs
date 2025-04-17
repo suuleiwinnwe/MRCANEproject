@@ -56,7 +56,6 @@ public class MultiLanguageManager : MonoBehaviour
     {
         string path = Path.Combine(Application.dataPath, "../api_config.json");
 
-
         if (File.Exists(path))
         {
             try
@@ -64,21 +63,14 @@ public class MultiLanguageManager : MonoBehaviour
                 string json = File.ReadAllText(path);
                 var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
-
                 Debug.Log("📥 Raw JSON config: " + json); // This is to attempt to debug why the key is not loading
-
 
                 if (config != null)
                 {
                     googleTranslateApiKey = config.googleTranslateApiKey;
-
-
                     googleTTSApiKey = config.googleTTSApiKey;
 
-                    // debug log here to test
-
                     Debug.Log("🔑 Loaded Translate Key: " + googleTranslateApiKey);
-
                     Debug.Log("✅ Google API keys loaded successfully.");
                 }
                 else
@@ -96,7 +88,6 @@ public class MultiLanguageManager : MonoBehaviour
             Debug.LogError("api_config.json not found.");
         }
     }
-
 
     // Helper class to deserialize your config file
     [Serializable]
@@ -123,6 +114,15 @@ public class MultiLanguageManager : MonoBehaviour
             LoadTranslations();
             Debug.Log($"Language switched to: {languageCode}");
         }
+    }
+
+    public void TranslateAndSpeak(string inputText, string targetLanguage)
+    {
+        SwitchLanguage(targetLanguage); // Switch to the target language
+        StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+        {
+            TTSManager.Instance.Speak(translatedText, targetLanguage, GetTTSApiKey());
+        }));
     }
 
     private void LoadTranslations()
@@ -200,20 +200,14 @@ public class MultiLanguageManager : MonoBehaviour
     {
         string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
 
-
-
-
         Dictionary<string, string> requestData = new Dictionary<string, string>
-{
-          { "q", inputText },
-          { "target", targetLanguage },
-          { "format", "text" }
-};
+        {
+            { "q", inputText },
+            { "target", targetLanguage },
+            { "format", "text" }
+        };
 
         string jsonData = JsonConvert.SerializeObject(requestData);
-
-
-
 
         Debug.Log("🌐 Sending translation request...");
         Debug.Log("📡 Request URL: " + url);
