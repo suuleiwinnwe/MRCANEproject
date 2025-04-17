@@ -15,9 +15,9 @@ public class GoogleTextToSpeech : MonoBehaviour
     {
         { "en-US", "en-US-Standard-B" }, // English (US)
         { "es-ES", "es-ES-Chirp3-HD-Aoede" }, // Spanish (Spain)
-        { "ch-CH", "cmn-CN-Chirp3-HD-Aoede" },    // Chinese (mandarin)
-        { "tr-TR", "tr-TR-Chirp3-HD-Aoede" },  // Turkish
-         { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }   //Russian
+        { "cmn-CN", "cmn-CN-Chirp3-HD-Aoede" }, // Chinese (Mandarin)
+        { "tr-TR", "tr-TR-Chirp3-HD-Aoede" }, // Turkish
+        { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }  // Russian
         // Add more languages as needed
     };
 
@@ -31,7 +31,7 @@ public class GoogleTextToSpeech : MonoBehaviour
     private class Voice
     {
         public string languageCode;
-        public string name; // Optional: "es-ES-Standard-A"
+        public string name; // Voice name (e.g., "es-ES-Chirp3-HD-Aoede")
     }
 
     [Serializable]
@@ -57,7 +57,16 @@ public class GoogleTextToSpeech : MonoBehaviour
     public static IEnumerator SynthesizeSpeech(string text, string languageCode, string apiKey, Action<AudioClip> onComplete)
     {
         // Get the appropriate voice name for the language code
-        string voiceName = LanguageVoiceMap.ContainsKey(languageCode) ? LanguageVoiceMap[languageCode] : "en-US-Standard-B";
+        string voiceName;
+        if (LanguageVoiceMap.ContainsKey(languageCode))
+        {
+            voiceName = LanguageVoiceMap[languageCode];
+        }
+        else
+        {
+            Debug.LogWarning($"⚠️ No voice found for language code: {languageCode}. Using default voice.");
+            voiceName = "en-US-Standard-B"; // Default voice
+        }
 
         var requestObj = new TTSRequest
         {
@@ -120,8 +129,3 @@ public class GoogleTextToSpeech : MonoBehaviour
         }
     }
 }
-
-
-
-
-
