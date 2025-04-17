@@ -25,31 +25,31 @@ public class TTSManager : MonoBehaviour
         }
     }
 
-    public void Speak(string text, string languageCode, string apiKey)
-{
-    if (string.IsNullOrEmpty(languageCode))
+    public void Speak(string text, string apiKey)
     {
-        Debug.LogError("❌ TTSManager: Invalid language code. Defaulting to 'en-US'.");
-        languageCode = "en-US"; // Fallback to English
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {text}");
+
+        // Translate the text first
+        MultiLanguageManager.Instance.StartCoroutine(MultiLanguageManager.Instance.TranslateText(text, MultiLanguageManager.Instance.CurrentLanguage, translatedText =>
+        {
+            Debug.Log($"🌐 TTSManager: Translated text: {translatedText}");
+
+            // Generate speech from the translated text
+            Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, MultiLanguageManager.Instance.CurrentLanguage, apiKey, clip =>
+            {
+                if (clip != null)
+                {
+                    audioSource.clip = clip;
+                    audioSource.Play();
+                    Debug.Log("🔊 TTSManager: Playback started.");
+                }
+                else
+                {
+                    Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
+                }
+            }));
+        }));
     }
-
-    Debug.Log($"🗣️ TTSManager: Speaking in language '{languageCode}' with text: {text}");
-
-    StopSpeaking(); // Optional: clear overlap
-    Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(text, languageCode, apiKey, clip =>
-    {
-        if (clip != null)
-        {
-            audioSource.clip = clip;
-            audioSource.Play();
-            Debug.Log("🔊 TTSManager: Playback started.");
-        }
-        else
-        {
-            Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
-        }
-    }));
-}
 
     public void StopSpeaking()
     {
