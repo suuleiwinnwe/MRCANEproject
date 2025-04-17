@@ -25,8 +25,8 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-    public string CurrentLanguage { get; private set; } = "en";
-    public Dictionary<string, string> Translations { get; private set; }
+    public string CurrentLanguage { get; private set; } = "en-US"; // Default language set to "en-US" to match TTS and other files
+    public Dictionary<string, string> Translations { get; private set; } // Holds translations if needed (currently unused)
 
     // These are the two keys loaded from api_config.json
     private string googleTranslateApiKey;
@@ -39,12 +39,14 @@ public class MultiLanguageManager : MonoBehaviour
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            LoadApiKey(); //  Loads both keys
+            LoadApiKey(); // Loads both keys from api_config.json
 
-            CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en");
+            // Load the saved language or default to "en-US"
+            CurrentLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
             Debug.Log($"Language loaded at startup: {CurrentLanguage}");
 
-            LoadTranslations();
+            // Commented out static translation loading since JSON files are not used
+            // LoadTranslations();
         }
         else
         {
@@ -52,6 +54,9 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Loads API keys from the api_config.json file.
+    /// </summary>
     private void LoadApiKey()
     {
         string path = Path.Combine(Application.dataPath, "../api_config.json");
@@ -63,7 +68,7 @@ public class MultiLanguageManager : MonoBehaviour
                 string json = File.ReadAllText(path);
                 var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
-                Debug.Log("📥 Raw JSON config: " + json); // This is to attempt to debug why the key is not loading
+                Debug.Log("📥 Raw JSON config: " + json); // Debugging the raw JSON content
 
                 if (config != null)
                 {
@@ -97,25 +102,46 @@ public class MultiLanguageManager : MonoBehaviour
         public string googleTTSApiKey;
     }
 
-    // Getter for use in LayoutLearner.cs , very important, DO NOT MOVE!
+    /// <summary>
+    /// Getter for the TTS API key. Used in other scripts like LayoutLearner.cs.
+    /// </summary>
     public string GetTTSApiKey()
     {
         return googleTTSApiKey;
     }
 
+    /// <summary>
+    /// Switches the current language and updates PlayerPrefs.
+    /// </summary>
     public void SwitchLanguage(string languageCode)
     {
+        // Normalize language codes to match TTS and other files
+        languageCode = languageCode switch
+        {
+            "en" => "en-US",
+            "es" => "es-ES",
+            "zh" => "cmn-CN",
+            "tr" => "tr-TR", // Added Turkish
+            "ru" => "ru-RU", // Added Russian
+            _ => languageCode // Use the provided code if already normalized
+        };
+
         if (CurrentLanguage != languageCode)
         {
             CurrentLanguage = languageCode;
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
 
-            LoadTranslations();
+            // Commented out static translation loading since JSON files are not used
+            // LoadTranslations();
+
             Debug.Log($"Language switched to: {languageCode}");
         }
     }
 
+    /// <summary>
+    /// Translates the input text and speaks it using TTS.
+    /// </summary>
     public void TranslateAndSpeak(string inputText, string targetLanguage)
     {
         SwitchLanguage(targetLanguage); // Switch to the target language
@@ -125,13 +151,20 @@ public class MultiLanguageManager : MonoBehaviour
         }));
     }
 
+    /// <summary>
+    /// Loads translations from static JSON files (currently unused).
+    /// </summary>
     private void LoadTranslations()
     {
+        // Commented out since JSON-based translations are not used
+        /*
         var languageFiles = new Dictionary<string, string>
         {
-            { "en", "English_Strings.json" },
-            { "es", "Spanish_Strings.json" },
-            { "zh", "Chinese_Strings.json" }
+            { "en-US", "English_Strings.json" },
+            { "es-ES", "Spanish_Strings.json" },
+            { "cmn-CN", "Chinese_Strings.json" },
+            { "tr-TR", "Turkish_Strings.json" }, // Added Turkish
+            { "ru-RU", "Russian_Strings.json" }  // Added Russian
         };
 
         if (languageFiles.TryGetValue(CurrentLanguage, out string fileName))
@@ -166,38 +199,21 @@ public class MultiLanguageManager : MonoBehaviour
             Debug.LogWarning($"⚠️ Language '{CurrentLanguage}' not in static file list. Using dynamic translation only.");
             Translations = new Dictionary<string, string>();
         }
+        */
     }
 
-    public string GetFilePath(string fileName)
-    {
-        string path;
-
-#if UNITY_EDITOR
-        path = "Assets/Scripts/MultiLanguage/Resources/" + fileName;
-#elif UNITY_IOS
-        path = Application.persistentDataPath + "/" + fileName;
-#elif UNITY_ANDROID
-        path = Application.persistentDataPath + "/" + fileName;
-#elif UNITY_STANDALONE_WIN
-        path = Application.persistentDataPath + "\\" + fileName;
-#else
-        path = Application.persistentDataPath + "/" + fileName;
-#endif
-
-        return path;
-    }
-
-    public string GetString(string key)
-    {
-        if (Translations != null && Translations.TryGetValue(key, out string value))
-        {
-            return value;
-        }
-        return $"[MISSING: {key}]";
-    }
-
+    /// <summary>
+    /// Translates text using the Google Translate API.
+    /// </summary>
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
     {
+        if (string.IsNullOrEmpty(googleTranslateApiKey))
+        {
+            Debug.LogError("❌ Google Translate API key is missing. Cannot perform translation.");
+            onTranslationComplete?.Invoke("[Translation Failed: Missing API Key]");
+            yield break;
+        }
+
         string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
 
         Dictionary<string, string> requestData = new Dictionary<string, string>
@@ -212,7 +228,6 @@ public class MultiLanguageManager : MonoBehaviour
         Debug.Log("🌐 Sending translation request...");
         Debug.Log("📡 Request URL: " + url);
         Debug.Log("📤 JSON Body: " + jsonData);
-        Debug.Log("🔑 Translate API Key present: " + (!string.IsNullOrEmpty(googleTranslateApiKey)));
 
         UnityWebRequest request = new UnityWebRequest(url, "POST");
         byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
