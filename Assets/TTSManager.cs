@@ -25,29 +25,23 @@ public class TTSManager : MonoBehaviour
         }
     }
 
-    public void Speak(string text, string apiKey)
+    public void Speak(string translatedText, string languageCode, string apiKey)
     {
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {text}");
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
 
-        // Translate the text first
-        MultiLanguageManager.Instance.StartCoroutine(MultiLanguageManager.Instance.TranslateText(text, MultiLanguageManager.Instance.CurrentLanguage, translatedText =>
+        // Generate speech from the text
+        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
         {
-            Debug.Log($"🌐 TTSManager: Translated text: {translatedText}");
-
-            // Generate speech from the translated text
-            Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, MultiLanguageManager.Instance.CurrentLanguage, apiKey, clip =>
+            if (clip != null)
             {
-                if (clip != null)
-                {
-                    audioSource.clip = clip;
-                    audioSource.Play();
-                    Debug.Log("🔊 TTSManager: Playback started.");
-                }
-                else
-                {
-                    Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
-                }
-            }));
+                audioSource.clip = clip;
+                audioSource.Play();
+                Debug.Log("🔊 TTSManager: Playback started.");
+            }
+            else
+            {
+                Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
+            }
         }));
     }
 
