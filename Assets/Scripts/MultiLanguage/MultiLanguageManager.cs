@@ -256,6 +256,24 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+
+    /// <summary>
+    /// Retrieves a translated string based on the provided key.
+    /// If translations are not loaded or the key is not found, it returns the key itself as a fallback.
+    /// </summary>
+    public string GetString(string key)
+    {
+        // Check if translations are loaded and the key exists
+        if (Translations != null && Translations.ContainsKey(key))
+        {
+            return Translations[key];
+        }
+
+        // Fallback: return the key itself if no translation is found
+        Debug.LogWarning($"⚠️ Translation for key '{key}' not found. Returning the key as fallback.");
+        return key;
+    }
+
     [Serializable]
     public class Translation
     {
