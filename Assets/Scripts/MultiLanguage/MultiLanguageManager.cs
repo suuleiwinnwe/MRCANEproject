@@ -149,7 +149,8 @@ public class MultiLanguageManager : MonoBehaviour
         SwitchLanguage(targetLanguage); // Switch to the target language
         StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
         {
-            TTSManager.Instance.Speak(translatedText, CurrentLanguage, googleTTSApiKey);      // Found error in this line, changed to CurrentLanguage
+            TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);      // Found error in this line, changed to CurrentLanguage 
+            // Test Speak function with targetLanguage parameter
        }));
     }
 
