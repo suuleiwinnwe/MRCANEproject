@@ -226,7 +226,7 @@ public void SpeakFeedbackVerbal(string finalText)
     {
         "es" => "es-ES",
         "fr" => "fr-FR",
-        "zh" => "zh-CN",
+        "zh" => "cmn-CN",
         "ru" => "ru-RU",
         "tr" => "tr-TR",
         _ => "en-US"
