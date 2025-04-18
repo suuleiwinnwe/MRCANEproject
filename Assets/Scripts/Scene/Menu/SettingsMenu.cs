@@ -106,7 +106,16 @@ public class SettingsMenu : MonoBehaviour
 
     // Update UI elements or re-fetch translated strings if needed
     string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
-    GetComponent<VerbalManager_General>().Speak(updatedWelcomeText);
+    VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
+    if (verbalManager != null)
+    {
+        verbalManager.Speak(updatedWelcomeText);
+    }
+    else
+    {
+        Debug.LogError("VerbalManager_General component not found.");
+    }
+
 
     }
 
