@@ -16,19 +16,24 @@ public class VerbalManager_Feedback : MonoBehaviour
     /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
     /// </summary>
     public void SpeakFeedbackVerbal(string text, int actualReferObjId)
-    {
-        // if hit any new object and the name callout of another object is
-        // not finished, we manually cut that callout
-        StopVerbalFeedback();
+{
+    StopVerbalFeedback();
 
-        // play the new callout
-        if (!UAP_AccessibilityManager.IsSpeaking())
-        {
-            UAP_AccessibilityManager.Say(text, true, true, UAP_AudioQueue.EInterrupt.All);
-            lastCalloutTime = DateTime.Now;
-            lastCalloutObjId = actualReferObjId;
-        }
+    string languageCode = MultiLanguageManager.Instance.CurrentLanguage;                //Replacing the hardcoded "en-US" with the current language
+    string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
+
+    if (TTSManager.Instance != null)
+    {
+        TTSManager.Instance.Speak(text, languageCode, apiKey);
+        lastCalloutTime = DateTime.Now;
+        lastCalloutObjId = actualReferObjId;
     }
+    else
+    {
+        Debug.LogError("TTSManager not initialized.");
+    }
+}
+
 
 
     /// <summary>
