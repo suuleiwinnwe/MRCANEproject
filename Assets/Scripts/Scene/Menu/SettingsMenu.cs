@@ -61,6 +61,14 @@ public class SettingsMenu : MonoBehaviour
         /* Initialize important variables */
         InitVariables();
 
+        //Subscribe to language change event
+
+        if (multiLanguageManager != null)
+        {
+            multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+        }
+
+
         /* Load saved values */
         LoadSavedHeadControlChoice();
         LoadSavedSpeechRateChoice();
@@ -76,6 +84,14 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
+    //Unsubscribe from the event when the object is destroyed 
+    private void OnDestroy()
+    {
+        if (multiLanguageManager != null)
+        {
+            multiLanguageManager.OnLanguageChanged -= OnLanguageChanged;
+        }
+    }
     /// <summary>
     /// Function enables immediately applying new speech rate when user updates the rate in settingsMenu scene
     /// </summary>
