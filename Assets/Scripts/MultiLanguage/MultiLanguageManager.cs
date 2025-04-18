@@ -32,6 +32,9 @@ public class MultiLanguageManager : MonoBehaviour
     private string googleTranslateApiKey;
     private string googleTTSApiKey;
 
+    public event Action<string> OnLanguageChanged;
+
+
     private void Awake()
     {
         if (_instance == null)
@@ -152,7 +155,7 @@ public class MultiLanguageManager : MonoBehaviour
         SwitchLanguage(targetLanguage); // Switch to the target language
         StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
         {
-            TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);      // Found error in this line, changed to CurrentLanguage 
+            TTSManager.Instance.Speak(translatedText, CurrentLanguage, googleTTSApiKey);      // Changed to CurrentLanguage 
             // Test Speak function with targetLanguage parameter
        }));
     }
