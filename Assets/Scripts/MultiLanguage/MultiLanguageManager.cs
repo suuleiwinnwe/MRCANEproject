@@ -138,6 +138,9 @@ public class MultiLanguageManager : MonoBehaviour
             // LoadTranslations();
 
             Debug.Log($"Language switched to: {languageCode}");
+
+            //Notify listeners about the language change
+            OnLanguageChanged?.Invoke(languageCode);
         }
     }
 
