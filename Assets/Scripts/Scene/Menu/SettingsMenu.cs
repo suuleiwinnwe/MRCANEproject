@@ -66,7 +66,11 @@ public class SettingsMenu : MonoBehaviour
 
         if (multiLanguageManager != null)
         {
-            //multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+            multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+        }
+        else 
+        {
+            Debug.LogError("MultiLanguageManager not found in the scene.");
         }
 
         if (!UAP_AccessibilityManager.IsEnabled())
