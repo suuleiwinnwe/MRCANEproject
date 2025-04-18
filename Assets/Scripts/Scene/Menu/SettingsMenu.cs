@@ -69,6 +69,13 @@ public class SettingsMenu : MonoBehaviour
             //multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
         }
 
+        if (!UAP_AccessibilityManager.IsEnabled())
+        {
+            Debug.LogWarning("⚠️ UAP is not enabled. Enabling now...");     //Adding to test UAP features 
+            UAP_AccessibilityManager.EnableAccessibility(true);
+        }
+
+
 
         /* Load saved values */
         LoadSavedHeadControlChoice();
@@ -91,7 +98,7 @@ public class SettingsMenu : MonoBehaviour
     // Handle language change event
     private void OnLanguageChanged(string newLanguage)
     {
-    Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
+        Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
 
 
     }
