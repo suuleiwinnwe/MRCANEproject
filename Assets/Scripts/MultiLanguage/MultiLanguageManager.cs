@@ -216,7 +216,8 @@ public class MultiLanguageManager : MonoBehaviour
             yield break;
         }
 
-        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
+        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}"; // Use the loaded API key
+       
 
         Dictionary<string, string> requestData = new Dictionary<string, string>
     {
