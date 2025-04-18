@@ -124,7 +124,8 @@ public class SettingsMenu : MonoBehaviour
     {
         if (multiLanguageManager != null)
         {
-            //multiLanguageManager.OnLanguageChanged -= OnLanguageChanged;
+            multiLanguageManager.OnLanguageChanged -= OnLanguageChanged;
+            Debug.Log("Unsubscribed from OnLanguageChanged event.");
         }
     }
     /// <summary>
