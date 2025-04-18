@@ -104,20 +104,60 @@ public class SettingsMenu : MonoBehaviour
     {
         Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
 
+        if (multiLanguageManager == null)
+        {
+            Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
+            return;
+        }
+
+        string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+        
+
+    // Speak 
+
     // Update UI elements or re-fetch translated strings if needed
-    string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
-    VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
-    if (verbalManager != null)
-    {
-        verbalManager.Speak(updatedWelcomeText);
-    }
-    else
-    {
-        Debug.LogError("VerbalManager_General component not found.");
-    }
+        VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
+        
+        
+        if (verbalManager != null)
+        {
+            verbalManager.Speak(updatedWelcomeText);
+        }
+        else
+        {
+            Debug.LogError("VerbalManager_General component not found.");
+        }
+        //List of labels to re-translate and speak
+        List<string> labelsToTranslateAndSpeak = new List<string>
+        {
+            "Head Rotation Mode",
+            "App Speech Rate",
+            "Measurement System",
+            "Use Instruction",
+            "Movement Mode",
+            "Language Mode",
+            "Welcome to the Settings Menu!"
+        };
 
+        foreach (string label in labelsToTranslateAndSpeak)
+        {
+            StartCoroutine(multiLanguageManager.TranslateText(label, newLanguage, translatedText =>
+            {
+                string fallback = string.IsNullOrEmpty(translatedText) ? label : translatedText;
 
-    }
+                if (TTSManager.Instance != null)
+                {
+                    TTSManager.Instance.Speak(fallback, newLanguage, multiLanguageManager.GetTTSApiKey());
+                }
+                else
+                {
+                    Debug.LogError("TTSManager is not initialized.");
+                }
+
+            }));
+        } 
+
+    }   
 
     //Unsubscribe from the event when the object is destroyed 
     private void OnDestroy()
