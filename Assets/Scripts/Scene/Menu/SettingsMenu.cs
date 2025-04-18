@@ -88,6 +88,14 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
+    // Handle language change event
+    private void OnLanguageChanged(string newLanguage)
+    {
+    Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
+
+
+    }
+
     //Unsubscribe from the event when the object is destroyed 
     private void OnDestroy()
     {
