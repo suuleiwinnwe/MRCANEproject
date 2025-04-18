@@ -222,16 +222,7 @@ public void SpeakFeedbackVerbal(string finalText)
 {
     Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
 
-    string languageCode = MultiLanguageManager.Instance.CurrentLanguage switch
-    {
-        "es" => "es-ES",
-        "fr" => "fr-FR",
-        "zh" => "cmn-CN",
-        "ru" => "ru-RU",
-        "tr" => "tr-TR",
-        _ => "en-US"
-    };
-
+    string languageCode = MultiLanguageManager.Instance.CurrentLanguage;            //Fixing redundancy errors 
     string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
 
     if (TTSManager.Instance != null)
@@ -243,6 +234,7 @@ public void SpeakFeedbackVerbal(string finalText)
         Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
     }
 }
+
 
 
 
