@@ -29,6 +29,9 @@ public class TTSManager : MonoBehaviour
     {
         Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
 
+        // Ensure the language code is up-to-date
+        languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+
         // Generate speech from the text
         Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
         {
