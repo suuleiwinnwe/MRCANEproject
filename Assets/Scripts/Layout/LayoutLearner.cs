@@ -224,9 +224,9 @@ public void SpeakFeedbackVerbal(string finalText)
 
     string languageCode = MultiLanguageManager.Instance.CurrentLanguage switch
     {
-        "es" => "es-ES",
-        "fr" => "fr-FR",
-        "zh" => "zh-CN",
+        "es" => "es-ES",    // This change too
+        "fr" => "fr-FR",    // This change too 
+        "zh" => "zh-CN",    // This is not the code for Chinnese must fix 
         "ru" => "ru-RU",
         "tr" => "tr-TR",
         _ => "en-US"
@@ -234,7 +234,14 @@ public void SpeakFeedbackVerbal(string finalText)
 
     string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
 
-    TTSManager.Instance.Speak(finalText, languageCode, apiKey);
+    if (TTSManager.Instance != null)
+    {
+        TTSManager.Instance.Speak(finalText, languageCode, apiKey);
+    }
+    else
+    {
+        Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
+    }
 }
 
 

@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 
-public class GoogleTextToSpeech : MonoBehaviour
+public static class GoogleTextToSpeech
 {
     private const string TTS_API_URL = "https://texttospeech.googleapis.com/v1/text:synthesize?key=";
 
