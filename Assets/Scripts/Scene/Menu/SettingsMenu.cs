@@ -66,7 +66,7 @@ public class SettingsMenu : MonoBehaviour
 
         if (multiLanguageManager != null)
         {
-            multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+            //multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
         }
 
 
@@ -104,7 +104,7 @@ public class SettingsMenu : MonoBehaviour
     {
         if (multiLanguageManager != null)
         {
-            multiLanguageManager.OnLanguageChanged -= OnLanguageChanged;
+            //multiLanguageManager.OnLanguageChanged -= OnLanguageChanged;
         }
     }
     /// <summary>
