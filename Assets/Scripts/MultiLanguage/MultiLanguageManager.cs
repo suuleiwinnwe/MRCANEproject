@@ -150,6 +150,9 @@ public class MultiLanguageManager : MonoBehaviour
         StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
         {
             TTSManager.Instance.Speak(translatedText, CurrentLanguage, googleTTSApiKey);      // Found error in this line, changed to CurrentLanguage
+            ///<summary>
+            /// 🔴 This line needs to stay with 3 arguments in order to work with the TTSManager script, which is not in this file. 🔴
+            /// </summary>
        }));
     }
 
