@@ -93,6 +93,9 @@ public class SettingsMenu : MonoBehaviour
     {
     Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
 
+    // Update UI elements or re-fetch translated strings if needed
+    string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+    GetComponent<VerbalManager_General>().Speak(updatedWelcomeText);
 
     }
 
