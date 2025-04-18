@@ -39,11 +39,11 @@ public class VerbalManager_Feedback : MonoBehaviour
     /// <summary>
     /// The function will stop any verbal speech which is playing by using UAP
     /// </summary>
-    public void StopVerbalFeedback()
-    {
-        if (UAP_AccessibilityManager.IsSpeaking())
-            UAP_AccessibilityManager.StopSpeaking();
-    }
+      public void StopVerbalFeedback()
+{
+    if (TTSManager.Instance != null && TTSManager.Instance.IsSpeaking())        //Trying to stop UAP speech
+        TTSManager.Instance.StopSpeaking();
+}
 
 
     /// <summary>
