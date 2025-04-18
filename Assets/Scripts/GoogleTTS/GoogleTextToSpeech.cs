@@ -20,14 +20,6 @@ public static class GoogleTextToSpeech
         { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }  // Russian
         // Add more languages as needed
     };
-//     private static readonly Dictionary<string, string> LanguageVoiceMap = new Dictionary<string, string>
-// {
-//     { "en-US", "en-US-Standard-B" }, // English (US)
-//     { "es-ES", "es-ES-Standard-A" }, // Spanish (Spain)
-//     { "cmn-CN", "cmn-CN-Standard-A" }, // Chinese (Mandarin)
-//     { "tr-TR", "tr-TR-Standard-A" }, // Turkish
-//     { "ru-RU", "ru-RU-Standard-A" }  // Russian
-// };
 
     [Serializable]
     private class Input
@@ -136,5 +128,4 @@ public static class GoogleTextToSpeech
             onComplete?.Invoke(null);
         }
     }
-    
 }

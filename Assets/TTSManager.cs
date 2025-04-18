@@ -24,32 +24,28 @@ public class TTSManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-        private bool isSpeaking = false;
 
-
-
-        public void Speak(string translatedText, string languageCode, string apiKey)
+    public void Speak(string translatedText, string languageCode, string apiKey)
     {
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
 
         // Ensure the language code is up-to-date
         languageCode = MultiLanguageManager.Instance.CurrentLanguage;
 
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
-
         // Generate speech from the text
         Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
-    {
-        if (clip != null)
         {
-            audioSource.clip = clip;
-            audioSource.Play();
-            Debug.Log("🔊 TTSManager: Playback started.");
-        }
-        else
-        {
-            Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
-        }
-    }));
+            if (clip != null)
+            {
+                audioSource.clip = clip;
+                audioSource.Play();
+                Debug.Log("🔊 TTSManager: Playback started.");
+            }
+            else
+            {
+                Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
+            }
+        }));
     }
 
     public void StopSpeaking()

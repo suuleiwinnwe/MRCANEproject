@@ -112,7 +112,7 @@ public class SettingsMenu : MonoBehaviour
 
         string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
         
-        TTSManager.Instance.Speak(updatedWelcomeText, newLanguage, multiLanguageManager.GetTTSApiKey());
+
     // Speak 
 
     // Update UI elements or re-fetch translated strings if needed
