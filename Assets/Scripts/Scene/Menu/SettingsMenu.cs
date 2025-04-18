@@ -19,13 +19,14 @@ public class SettingsMenu : MonoBehaviour
     public static string measureSystem = "US";           // [Valid value: "US" or "Imperial". Default = US] The default measurement system in this App is "US"
     public static bool useInstruction = false;           // [Default = FALSE] indicates whether to allow using the instruction system or not
     public static string moveControlChoice = "Touch";    // [Default = "Touch"] how to control movement
-    public static string languageChoice = "en";          // [Default = "en"] the default language code
+    public static string languageChoice = "en";
+    // [Default = "en"] the default language code
 
     /* A Dictionary records "speed Thresholds for detecting
      * head nodding". The values are different when user
      * selects different values for "headControlChoice" */
     static Dictionary<string, float> nodSpeedDict = new()
-    { { "Airpod", 80f }, { "ARFace", 40f } };         
+    { { "Airpod", 80f }, { "ARFace", 40f } };
 
     /* Dynamically provide App speech rate for 
      * different platforms. At the same speech rate
@@ -80,16 +81,11 @@ public class SettingsMenu : MonoBehaviour
         /* Speak the welcome text */
         // Fetch the welcome text dynamically based on the current language
         string welcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!"); // Replace with the appropriate key for translation
-        GetComponent<VerbalManager_General>().Speak(welcomeText); // Speak the translated welcome text
+        string lang = multiLanguageManager.CurrentLanguage;
+        string apiKey = multiLanguageManager.GetTTSApiKey();
+        TTSManager.Instance.Speak(welcomeText, lang, apiKey);
+        // Speak the translated welcome text
         Debug.Log(welcomeText);
-    }
-
-    // Handle language change event
-    private void OnLanguageChanged(string newLanguage)
-    {
-    Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
-
-
     }
 
     //Unsubscribe from the event when the object is destroyed 
@@ -106,8 +102,11 @@ public class SettingsMenu : MonoBehaviour
     private void Update()
     {
         /* Modify UAP's speech rate if the speech rate in SettingsMenu.cs is changed */
-        if (UAP_AccessibilityManager.GetSpeechRate() != appSpeechRate)
-            UAP_AccessibilityManager.SetSpeechRate(appSpeechRate);
+
+        // Speech rate adjustment for Google TTS is currently not dynamic. Skipped here.
+
+        //if (UAP_AccessibilityManager.GetSpeechRate() != appSpeechRate)
+        //    UAP_AccessibilityManager.SetSpeechRate(appSpeechRate);
     }
 
     /// <summary>
@@ -312,44 +311,47 @@ public class SettingsMenu : MonoBehaviour
     public void PlaySampleSentence()
     {
         string message = "Sample Sentence: To do shorelining in this app, you also need to constantly slide your cane from 'right to left' and 'left to right' to identify the change of sliding pattern.";
-        GetComponent<VerbalManager_General>().Speak(message);
+        string lang = multiLanguageManager.CurrentLanguage;
+        string apiKey = multiLanguageManager.GetTTSApiKey();
+        TTSManager.Instance.Speak(message, lang, apiKey);
+
     }
 
     /// <summary>
     /// Function uses the value in the LanguageDropdown to set the "languageChoice" value in this class
     /// </summary>
     public void SetLanguage()
-{
-    if (languageDropdown == null || multiLanguageManager == null)
     {
-        Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
-        return;
+        if (languageDropdown == null || multiLanguageManager == null)
+        {
+            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+            return;
+        }
+
+        int selectedIndex = languageDropdown.value;
+        string selectedLanguage = languageDropdown.options[selectedIndex].text;
+
+        // Map dropdown text to language codes
+        string languageCode = selectedLanguage switch
+        {
+            "English" => "en-US",
+            "Spanish" => "es-ES",
+            "Chinese" => "cmn-CN",
+            "Turkish" => "tr-TR",
+            "Russian" => "ru-RU",
+            _ => "en-US"
+        };
+
+        if (multiLanguageManager.CurrentLanguage != languageCode)
+        {
+            multiLanguageManager.SwitchLanguage(languageCode);
+            PlayerPrefs.SetString("SelectedLanguage", languageCode);
+            PlayerPrefs.Save();
+
+            Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+
+            // Call TranslateAndSpeak to read out the new language
+            multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
+        }
     }
-
-    int selectedIndex = languageDropdown.value;
-    string selectedLanguage = languageDropdown.options[selectedIndex].text;
-
-    // Map dropdown text to language codes
-    string languageCode = selectedLanguage switch
-    {
-        "English" => "en-US",
-        "Spanish" => "es-ES",
-        "Chinese" => "cmn-CN",
-        "Turkish" => "tr-TR",
-        "Russian" => "ru-RU",
-        _ => "en-US"
-    };
-
-    if (multiLanguageManager.CurrentLanguage != languageCode)
-    {
-        multiLanguageManager.SwitchLanguage(languageCode);
-        PlayerPrefs.SetString("SelectedLanguage", languageCode);
-        PlayerPrefs.Save();
-
-        Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
-
-        // Call TranslateAndSpeak to read out the new language
-        multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
-    }
-}
 }
