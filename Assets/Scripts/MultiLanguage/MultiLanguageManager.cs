@@ -130,9 +130,9 @@ public class MultiLanguageManager : MonoBehaviour
         };
 
         // Stop any ongoing speech when switching languages
-        TTSManager.Instance.StopSpeaking(); // Ensure no overlap with previous language
         if (CurrentLanguage != languageCode)
         {
+            TTSManager.Instance.StopSpeaking(); // Stop any ongoing speech before switching languages
             CurrentLanguage = languageCode;
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
@@ -151,14 +151,53 @@ public class MultiLanguageManager : MonoBehaviour
     /// Translates the input text and speaks it using TTS.
     /// </summary>
     public void TranslateAndSpeak(string inputText, string targetLanguage)
+{
+    // Ensure we're using the current language
+    string currentLanguage = CurrentLanguage;
+    
+    StartCoroutine(TranslateText(inputText, currentLanguage, translatedText =>
     {
-        SwitchLanguage(targetLanguage); // Switch to the target language
-        StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+        if (string.IsNullOrEmpty(translatedText))
         {
+<<<<<<< Updated upstream
             TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
             // Test Speak function with targetLanguage parameter
        }));
     }
+=======
+            Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
+            translatedText = inputText;
+        }
+
+        TTSManager.Instance.Speak(translatedText, currentLanguage, googleTTSApiKey);
+    }));
+}
+    // public void TranslateAndSpeak(string inputText, string targetLanguage)
+    // {
+    //     string 
+    //     SwitchLanguage(targetLanguage); // Switch to the target language
+    //     StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+    //     {
+    //         TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
+    //         // Test Speak function with targetLanguage parameter
+    //    }));
+    // }
+//     public void TranslateAndSpeak(string inputText, string targetLanguage)
+// {
+//     SwitchLanguage(targetLanguage); // Switch to the target language
+//     StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+//     {
+//         if (string.IsNullOrEmpty(translatedText))
+//         {
+//             Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
+//             translatedText = inputText; // Fallback to the original text
+//         }
+
+//         Debug.Log($"🔤 Translated text: {translatedText}");
+//         TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);
+//     }));
+// }
+>>>>>>> Stashed changes
 
     /// <summary>
     /// Loads translations from static JSON files (currently unused).

@@ -30,11 +30,23 @@ public class TTSManager : MonoBehaviour
         Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
 
         // Ensure the language code is up-to-date
-        languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
 
+<<<<<<< Updated upstream
+=======
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
+
+        //Stop any currently playing audio
+        if (audioSource != null && audioSource.isPlaying) {
+            audioSource.Stop(); 
+        }
+
+        
+>>>>>>> Stashed changes
         // Generate speech from the text
         Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
         {
+<<<<<<< Updated upstream
             if (clip != null)
             {
                 audioSource.clip = clip;
@@ -46,6 +58,17 @@ public class TTSManager : MonoBehaviour
                 Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
             }
         }));
+=======
+            audioSource.clip = clip;
+            audioSource.Play();
+            Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
+        }
+        else
+        {
+            Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
+        }
+    }));
+>>>>>>> Stashed changes
     }
 
     public void StopSpeaking()
