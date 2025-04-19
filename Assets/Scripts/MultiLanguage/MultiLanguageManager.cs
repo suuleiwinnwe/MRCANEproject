@@ -150,34 +150,9 @@ public class MultiLanguageManager : MonoBehaviour
     /// <summary>
     /// Translates the input text and speaks it using TTS.
     /// </summary>
-    public void TranslateAndSpeak(string inputText, string targetLanguage)
-{
-    // Ensure we're using the current language
-    string currentLanguage = CurrentLanguage;
-    
-    StartCoroutine(TranslateText(inputText, currentLanguage, translatedText =>
-    {
-        if (string.IsNullOrEmpty(translatedText))
-        {
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-            TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
-            // Test Speak function with targetLanguage parameter
-       }));
-    }
-=======
-=======
->>>>>>> Stashed changes
-            Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
-            translatedText = inputText;
-        }
 
-        TTSManager.Instance.Speak(translatedText, currentLanguage, googleTTSApiKey);
-    }));
-}
     // public void TranslateAndSpeak(string inputText, string targetLanguage)
     // {
-    //     string 
     //     SwitchLanguage(targetLanguage); // Switch to the target language
     //     StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
     //     {
@@ -185,22 +160,21 @@ public class MultiLanguageManager : MonoBehaviour
     //         // Test Speak function with targetLanguage parameter
     //    }));
     // }
-//     public void TranslateAndSpeak(string inputText, string targetLanguage)
-// {
-//     SwitchLanguage(targetLanguage); // Switch to the target language
-//     StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
-//     {
-//         if (string.IsNullOrEmpty(translatedText))
-//         {
-//             Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
-//             translatedText = inputText; // Fallback to the original text
-//         }
+    public void TranslateAndSpeak(string inputText, string targetLanguage)
+{
+    SwitchLanguage(targetLanguage); // Switch to the target language
+    StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+    {
+        if (string.IsNullOrEmpty(translatedText))
+        {
+            Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
+            translatedText = inputText; // Fallback to the original text
+        }
 
-//         Debug.Log($"🔤 Translated text: {translatedText}");
-//         TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);
-//     }));
-// }
->>>>>>> Stashed changes
+        Debug.Log($"🔤 Translated text: {translatedText} in language: {targetLanguage}");
+        TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);
+    }));
+}
 
     /// <summary>
     /// Loads translations from static JSON files (currently unused).
