@@ -67,6 +67,10 @@ public class SettingsMenu : MonoBehaviour
         if (multiLanguageManager != null)
         {
             multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+
+              // Load saved language
+            string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+            multiLanguageManager.SwitchLanguage(savedLanguage);
         }
         else 
         {
@@ -416,14 +420,17 @@ public class SettingsMenu : MonoBehaviour
 
         if (multiLanguageManager.CurrentLanguage != languageCode)
         {
-            multiLanguageManager.SwitchLanguage(languageCode);
+            
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
-
+            multiLanguageManager.SwitchLanguage(languageCode);
             Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
 
             // Call TranslateAndSpeak to read out the new language
-            multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
+            // multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
+            // Speak confirmation in the new language
+            string confirmationText = "Language changed to " + selectedLanguage;
+            multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
         }
     }
 }
