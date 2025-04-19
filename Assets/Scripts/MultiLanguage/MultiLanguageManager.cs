@@ -160,11 +160,14 @@ public class MultiLanguageManager : MonoBehaviour
         if (string.IsNullOrEmpty(translatedText))
         {
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
             TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
             // Test Speak function with targetLanguage parameter
        }));
     }
 =======
+=======
+>>>>>>> Stashed changes
             Debug.LogWarning($"⚠️ Translation failed for text: {inputText}. Using fallback.");
             translatedText = inputText;
         }

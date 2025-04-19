@@ -27,6 +27,7 @@ public class TTSManager : MonoBehaviour
 
     public void Speak(string translatedText, string languageCode, string apiKey)
     {
+<<<<<<< Updated upstream
         Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
 
         // Ensure the language code is up-to-date
@@ -36,12 +37,23 @@ public class TTSManager : MonoBehaviour
 =======
         Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
 
+=======
+
+        // Ensure the language code is up-to-date
+        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
+
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
+
+>>>>>>> Stashed changes
         //Stop any currently playing audio
         if (audioSource != null && audioSource.isPlaying) {
             audioSource.Stop(); 
         }
 
         
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
         // Generate speech from the text
         Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
