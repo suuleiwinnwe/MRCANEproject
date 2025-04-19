@@ -26,41 +26,59 @@ public class TTSManager : MonoBehaviour
 
     public void Speak(string translatedText, string languageCode, string apiKey)
     {
-        if (isSpeaking)
-        {
-            Debug.LogWarning("⚠️ TTSManager: Already speaking, stopping current speech.");
-            StopSpeaking();
+<<<<<<< Updated upstream
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
+
+        // Ensure the language code is up-to-date
+        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
+
+<<<<<<< Updated upstream
+=======
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
+
+=======
+
+        // Ensure the language code is up-to-date
+        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
+
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
+
+>>>>>>> Stashed changes
+        //Stop any currently playing audio
+        if (audioSource != null && audioSource.isPlaying) {
+            audioSource.Stop(); 
         }
 
-        // Always use the current language from MultiLanguageManager
-        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
         
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: '{translatedText}' in language: {currentLanguage}");
-
-        isSpeaking = true;
-
-        // Generate speech from the text using the current language
-        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, currentLanguage, apiKey, clip =>
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
+>>>>>>> Stashed changes
+        // Generate speech from the text
+        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
         {
             if (clip != null)
             {
-                if (audioSource != null)
-                {
-                    audioSource.clip = clip;
-                    audioSource.Play();
-                    Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
-                }
-                else
-                {
-                    Debug.LogError("❌ TTSManager: AudioSource is null");
-                }
+                audioSource.clip = clip;
+                audioSource.Play();
+                Debug.Log("🔊 TTSManager: Playback started.");
             }
             else
             {
-                Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
+                Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
             }
-            isSpeaking = false;
         }));
+=======
+            audioSource.clip = clip;
+            audioSource.Play();
+            Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
+        }
+        else
+        {
+            Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
+        }
+    }));
+>>>>>>> Stashed changes
     }
 
     public void StopSpeaking()
