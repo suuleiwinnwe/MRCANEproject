@@ -71,6 +71,8 @@ public class SettingsMenu : MonoBehaviour
               // Load saved language
             string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
             multiLanguageManager.SwitchLanguage(savedLanguage);
+
+            TranslateMenuOptions(); // Translate menu options to the current language
         }
         else 
         {
@@ -103,6 +105,40 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
+    private void TranslateMenuOptions()
+{
+    if (multiLanguageManager == null) return;
+
+    // Dictionary of menu options to translate
+    Dictionary<string, Text> menuTexts = new Dictionary<string, Text>
+    {
+        { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
+        { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
+        { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
+        { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
+        { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
+        { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
+    };
+
+    string currentLanguage = multiLanguageManager.CurrentLanguage;
+
+    foreach (var menuItem in menuTexts)
+    {
+        StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, 
+            translatedText =>
+            {
+                if (menuItem.Value != null)
+                {
+                    menuItem.Value.text = translatedText;
+                    // Speak the translated text when focused/selected
+                    if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
+                    {
+                        multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
+                    }
+                }
+            }));
+    }
+}
     // Handle language change event
     private void OnLanguageChanged(string newLanguage)
     {
@@ -114,54 +150,67 @@ public class SettingsMenu : MonoBehaviour
             return;
         }
 
-        string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
-        
+        TranslateMenuOptions();
+        // Update the welcome text based on the new language
+        // Fetch the updated welcome text dynamically based on the new language
 
+        string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+        multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
+    }
+
+    // Add this method to handle menu option selection
+public void OnMenuOptionSelected(Text selectedText)
+{
+    if (multiLanguageManager != null)
+    {
+        multiLanguageManager.TranslateAndSpeak(selectedText.text, multiLanguageManager.CurrentLanguage);
+    }
+}
     // Speak 
 
     // Update UI elements or re-fetch translated strings if needed
-        VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
+    //     VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
         
         
-        if (verbalManager != null)
-        {
-            verbalManager.Speak(updatedWelcomeText);
-        }
-        else
-        {
-            Debug.LogError("VerbalManager_General component not found.");
-        }
-        //List of labels to re-translate and speak
-        List<string> labelsToTranslateAndSpeak = new List<string>
-        {
-            "Head Rotation Mode",
-            "App Speech Rate",
-            "Measurement System",
-            "Use Instruction",
-            "Movement Mode",
-            "Language Mode",
-            "Welcome to the Settings Menu!"
-        };
+    //     if (verbalManager != null)
+    //     {
+    //         verbalManager.Speak(updatedWelcomeText);
+    //     }
+    //     else
+    //     {
+    //         Debug.LogError("VerbalManager_General component not found.");
+    //     }
+    //     //List of labels to re-translate and speak
+    //     List<string> labelsToTranslateAndSpeak = new List<string>
+    //     {
+    //         "Head Rotation Mode",
+    //         "App Speech Rate",
+    //         "Measurement System",
+    //         "Use Instruction",
+    //         "Movement Mode",
+    //         "Language Mode",
+    //         "Welcome to the Settings Menu!"
+    //     };
 
-        foreach (string label in labelsToTranslateAndSpeak)
-        {
-            StartCoroutine(multiLanguageManager.TranslateText(label, newLanguage, translatedText =>
-            {
-                string fallback = string.IsNullOrEmpty(translatedText) ? label : translatedText;
+    //     foreach (string label in labelsToTranslateAndSpeak)
+    //     {
+    //         StartCoroutine(multiLanguageManager.TranslateText(label, newLanguage, translatedText =>
+    //         {
+    //             string fallback = string.IsNullOrEmpty(translatedText) ? label : translatedText;
 
-                if (TTSManager.Instance != null)
-                {
-                    TTSManager.Instance.Speak(fallback, newLanguage, multiLanguageManager.GetTTSApiKey());
-                }
-                else
-                {
-                    Debug.LogError("TTSManager is not initialized.");
-                }
+    //             if (TTSManager.Instance != null)
+    //             {
+    //                 TTSManager.Instance.Speak(fallback, newLanguage, multiLanguageManager.GetTTSApiKey());
+    //             }
+    //             else
+    //             {
+    //                 Debug.LogError("TTSManager is not initialized.");
+    //             }
 
-            }));
-        } 
+    //         }));
+    //     } 
 
-    }   
+    // }   
 
     //Unsubscribe from the event when the object is destroyed 
     private void OnDestroy()

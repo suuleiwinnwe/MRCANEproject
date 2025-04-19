@@ -5,12 +5,11 @@ using System.Collections;
 public class TTSManager : MonoBehaviour
 {
     public static TTSManager Instance;
-
     private AudioSource audioSource;
+    private bool isSpeaking = false;
 
     private void Awake()
     {
-        // Singleton setup
         if (Instance == null)
         {
             Instance = this;
@@ -27,71 +26,55 @@ public class TTSManager : MonoBehaviour
 
     public void Speak(string translatedText, string languageCode, string apiKey)
     {
-<<<<<<< Updated upstream
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {languageCode}");
-
-        // Ensure the language code is up-to-date
-        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
-
-<<<<<<< Updated upstream
-=======
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
-
-=======
-
-        // Ensure the language code is up-to-date
-        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
-
-        Debug.Log($"🗣️ TTSManager: Preparing to speak text: {translatedText} in language: {currentLanguage}");
-
->>>>>>> Stashed changes
-        //Stop any currently playing audio
-        if (audioSource != null && audioSource.isPlaying) {
-            audioSource.Stop(); 
+        if (isSpeaking)
+        {
+            Debug.LogWarning("⚠️ TTSManager: Already speaking, stopping current speech.");
+            StopSpeaking();
         }
 
+        // Always use the current language from MultiLanguageManager
+        string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
         
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
-        // Generate speech from the text
-        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, languageCode, apiKey, clip =>
+        Debug.Log($"🗣️ TTSManager: Preparing to speak text: '{translatedText}' in language: {currentLanguage}");
+
+        isSpeaking = true;
+
+        // Generate speech from the text using the current language
+        Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, currentLanguage, apiKey, clip =>
         {
-<<<<<<< Updated upstream
             if (clip != null)
             {
-                audioSource.clip = clip;
-                audioSource.Play();
-                Debug.Log("🔊 TTSManager: Playback started.");
+                if (audioSource != null)
+                {
+                    audioSource.clip = clip;
+                    audioSource.Play();
+                    Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
+                }
+                else
+                {
+                    Debug.LogError("❌ TTSManager: AudioSource is null");
+                }
             }
             else
             {
-                Debug.LogWarning("⚠️ TTSManager: Failed to load clip.");
+                Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
             }
+            isSpeaking = false;
         }));
-=======
-            audioSource.clip = clip;
-            audioSource.Play();
-            Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
-        }
-        else
-        {
-            Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
-        }
-    }));
->>>>>>> Stashed changes
     }
 
     public void StopSpeaking()
     {
         if (audioSource != null && audioSource.isPlaying)
+        {
             audioSource.Stop();
+            isSpeaking = false;
+            Debug.Log("🔇 TTSManager: Playback stopped");
+        }
     }
 
     public bool IsSpeaking()
     {
-        return audioSource != null && audioSource.isPlaying;
+        return isSpeaking && audioSource != null && audioSource.isPlaying;
     }
 }
-
