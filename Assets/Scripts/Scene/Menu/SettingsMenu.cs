@@ -93,6 +93,21 @@ public class SettingsMenu : MonoBehaviour
         LoadSaveMoveControlChoice();
         LoadSavedLanguageChoice();
 
+
+          // Translate and speak buttons
+    Button[] buttons = FindObjectsOfType<Button>();
+    foreach (var button in buttons)
+    {
+        TranslateAndSpeakButton(button);
+    }
+
+    // Translate and speak dropdowns
+    Dropdown[] dropdowns = FindObjectsOfType<Dropdown>();
+    foreach (var dropdown in dropdowns)
+    {
+        TranslateAndSpeakDropdown(dropdown);
+    }
+
         /* Speak the welcome text */
         // Fetch the welcome text dynamically based on the current language
         string welcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!"); // Replace with the appropriate key for translation
@@ -103,58 +118,122 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
-    private void TranslateMenuOptions()
-{
-    if (multiLanguageManager == null) return;
+//     private void TranslateMenuOptions() 
+// {
+//     if (multiLanguageManager == null) return;
 
-    // Dictionary of menu options to translate
-    Dictionary<string, Text> menuTexts = new Dictionary<string, Text>
-    {
-        { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
-        { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
-        { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
-    };
+//     // Dictionary of menu options to translate
+//     Dictionary<string, Text> menuTexts = new Dictionary<string, Text>
+//     {
+//         { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
+//         { "App Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
+//         { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
+//         { "Use Instruction", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
+//         { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
+//         { "Language Mode", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
+//     };
 
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
+//     string currentLanguage = multiLanguageManager.CurrentLanguage;
 
-    foreach (var menuItem in menuTexts)
-    {
-        StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, 
-            translatedText =>
-            {
-                if (menuItem.Value != null)
-                {
-                    menuItem.Value.text = translatedText;
-                    // Speak the translated text when focused/selected
-                    if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
-                    {
-                        multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
-                    }
-                }
-            }));
-    }
-}
+//     foreach (var menuItem in menuTexts)
+//     {
+//         StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, 
+//             translatedText =>
+//             {
+//                 if (menuItem.Value != null)
+//                 {
+//                     menuItem.Value.text = translatedText;
+//                     // Speak the translated text when focused/selected
+//                     if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
+//                     {
+//                         multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
+//                     }
+//                 }
+//             }));
+//     }
+// }
+// private void TranslateMenuOptions()
+// {
+//     if (multiLanguageManager == null) return;
+
+//     // Translate labels
+//     multiLanguageManager.TranslateUIElement(headRotateModeDrop.transform.parent.GetComponentInChildren<Text>(), "Head Rotation Mode");
+//     multiLanguageManager.TranslateUIElement(speechRateSlider.transform.parent.GetComponentInChildren<Text>(), "App Speech Rate");
+//     multiLanguageManager.TranslateUIElement(measureSystemDrop.transform.parent.GetComponentInChildren<Text>(), "Measurement System");
+//     multiLanguageManager.TranslateUIElement(useInstructionToggle.transform.parent.GetComponentInChildren<Text>(), "Use Instructions");
+//     multiLanguageManager.TranslateUIElement(moveControlModeDrop.transform.parent.GetComponentInChildren<Text>(), "Movement Mode");
+//     multiLanguageManager.TranslateUIElement(languageDropdown.transform.parent.GetComponentInChildren<Text>(), "Language");
+
+//     // Translate dropdown options
+//     multiLanguageManager.TranslateDropdown(headRotateModeDrop, new List<string> { "Airpod", "AR Face" });
+//     multiLanguageManager.TranslateDropdown(measureSystemDrop, new List<string> { "US", "Metric" });
+//     multiLanguageManager.TranslateDropdown(moveControlModeDrop, new List<string> { "Touch", "Auto" });
+
+//     // Language names typically stay in their native form
+//     languageDropdown.ClearOptions();
+//     languageDropdown.AddOptions(new List<string> { "English", "Español", "中文", "Türkçe", "Русский" });
+// }
+
+
     // Handle language change event
     private void OnLanguageChanged(string newLanguage)
     {
-        Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
+        // Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
 
-        if (multiLanguageManager == null)
-        {
-            Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
-            return;
-        }
+        // if (multiLanguageManager == null)
+        // {
+        //     Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
+        //     return;
+        // }
 
-        TranslateMenuOptions();
-        // Update the welcome text based on the new language
-        // Fetch the updated welcome text dynamically based on the new language
+        // TranslateMenuOptions();
+        // // Update the welcome text based on the new language
+        // // Fetch the updated welcome text dynamically based on the new language
 
-        string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
-        multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
+        // string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+        // multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
+
+    // Translate labels
+    // multiLanguageManager.TranslateUIElement(headRotateModeDrop.transform.parent.GetComponentInChildren<Text>(), "Head Rotation Mode");
+    // multiLanguageManager.TranslateUIElement(speechRateSlider.transform.parent.GetComponentInChildren<Text>(), "App Speech Rate");
+    // multiLanguageManager.TranslateUIElement(measureSystemDrop.transform.parent.GetComponentInChildren<Text>(), "Measurement System");
+    // multiLanguageManager.TranslateUIElement(useInstructionToggle.transform.parent.GetComponentInChildren<Text>(), "Use Instructions");
+    // multiLanguageManager.TranslateUIElement(moveControlModeDrop.transform.parent.GetComponentInChildren<Text>(), "Movement Mode");
+    // multiLanguageManager.TranslateUIElement(languageDropdown.transform.parent.GetComponentInChildren<Text>(), "Language");
+
+    // // Translate dropdown options
+    // multiLanguageManager.TranslateDropdown(headRotateModeDrop, new List<string> { "Airpod", "AR Face" });
+    // multiLanguageManager.TranslateDropdown(measureSystemDrop, new List<string> { "US", "Metric" });
+    // multiLanguageManager.TranslateDropdown(moveControlModeDrop, new List<string> { "Touch", "Auto" });
+
+    // // Language names typically stay in their native form
+    // languageDropdown.ClearOptions();
+    // languageDropdown.AddOptions(new List<string> { "English", "Español", "中文", "Türkçe", "Русский" });
+    
+    if (multiLanguageManager == null) return;
+
+    // Re-translate and speak buttons
+    Button[] buttons = FindObjectsOfType<Button>();
+    foreach (var button in buttons)
+    {
+        if (button == null) continue;
+        TranslateAndSpeakButton(button);
     }
+
+    // Re-translate and speak dropdowns
+    Dropdown[] dropdowns = FindObjectsOfType<Dropdown>();
+    foreach (var dropdown in dropdowns)
+    {
+        if (dropdown == null) continue;
+        TranslateAndSpeakDropdown(dropdown);
+    }
+
+    // Update and speak the welcome text
+    string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+    multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
+
+}
+    
 
     // Add this method to handle menu option selection
 public void OnMenuOptionSelected(Text selectedText)
@@ -222,6 +301,53 @@ public void OnMenuOptionSelected(Text selectedText)
     /// <summary>
     /// Function enables immediately applying new speech rate when user updates the rate in settingsMenu scene
     /// </summary>
+    // Place these methods outside of any other method or block in the SettingsMenu class
+private void TranslateAndSpeakButton(Button button)
+{
+    if (button == null || multiLanguageManager == null) return;
+
+    Text buttonText = button.GetComponentInChildren<Text>();
+    if (buttonText == null)
+    {
+        Debug.LogWarning($"Button '{button.name}' does not have a Text component.");
+        return;
+    }
+
+    string originalText = buttonText.text;
+
+    // Translate the button text
+    multiLanguageManager.TranslateText(originalText, multiLanguageManager.CurrentLanguage, translatedText =>
+    {
+        if (!string.IsNullOrEmpty(translatedText))
+        {
+            buttonText.text = translatedText;
+
+            // Speak the translated text
+            multiLanguageManager.TranslateAndSpeak(translatedText, multiLanguageManager.CurrentLanguage);
+        }
+    });
+}
+
+public void TranslateAndSpeakDropdown(Dropdown dropdown)
+{
+    if (dropdown == null || multiLanguageManager == null) return;
+
+    List<string> originalOptions = new List<string>();
+    foreach (var option in dropdown.options)
+    {
+        originalOptions.Add(option.text);
+    }
+
+    // Translate dropdown options
+    multiLanguageManager.TranslateDropdown(dropdown, originalOptions);
+
+    // Add a listener to speak the selected option when changed
+    dropdown.onValueChanged.AddListener(index =>
+    {
+        string selectedOption = dropdown.options[index].text;
+        multiLanguageManager.TranslateAndSpeak(selectedOption, multiLanguageManager.CurrentLanguage);
+    });
+}
     private void Update()
     {
         /* Modify UAP's speech rate if the speech rate in SettingsMenu.cs is changed */
@@ -443,38 +569,46 @@ public void OnMenuOptionSelected(Text selectedText)
     /// <summary>
     /// Function uses the value in the LanguageDropdown to set the "languageChoice" value in this class
     /// </summary>
+    /// 
+
     public void SetLanguage()
+{
+    if (languageDropdown == null || multiLanguageManager == null)
     {
-        if (languageDropdown == null || multiLanguageManager == null)
-        {
-            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
-            return;
-        }
-
-        int selectedIndex = languageDropdown.value;
-        string selectedLanguage = languageDropdown.options[selectedIndex].text;
-
-        // Map dropdown text to language codes
-        string languageCode = selectedLanguage switch
-        {
-            "English" => "en-US",
-            "Spanish" => "es-ES",
-            "Chinese" => "cmn-CN",
-            "Turkish" => "tr-TR",
-            "Russian" => "ru-RU",
-            _ => "en-US"
-        };
-
-        if (multiLanguageManager.CurrentLanguage != languageCode)
-        {
-            multiLanguageManager.SwitchLanguage(languageCode);
-            PlayerPrefs.SetString("SelectedLanguage", languageCode);
-            PlayerPrefs.Save();
-
-            Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
-
-            // Call TranslateAndSpeak to read out the new language
-            multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
-        }
+        Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+        return;
     }
+
+    int selectedIndex = languageDropdown.value;
+    if (selectedIndex < 0 || selectedIndex >= languageDropdown.options.Count)
+    {
+        Debug.LogError("Invalid language dropdown selection.");
+        return;
+    }
+
+    string selectedLanguage = languageDropdown.options[selectedIndex].text;
+
+    // Map dropdown text to language codes
+    string languageCode = selectedLanguage switch
+    {
+        "English" => "en-US",
+        "Spanish" => "es-ES",
+        "Chinese" => "cmn-CN",
+        "Turkish" => "tr-TR",
+        "Russian" => "ru-RU",
+        _ => "en-US"
+    };
+
+    if (multiLanguageManager.CurrentLanguage != languageCode)
+    {
+        multiLanguageManager.SwitchLanguage(languageCode);
+        PlayerPrefs.SetString("SelectedLanguage", languageCode);
+        PlayerPrefs.Save();
+
+        Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+
+        // Call TranslateAndSpeak to read out the new language
+        multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
+    }
+}
 }

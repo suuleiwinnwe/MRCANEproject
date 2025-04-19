@@ -6,7 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using UnityEngine.Networking;
 using System.Collections;
-
+using UnityEngine.UI;
 public class MultiLanguageManager : MonoBehaviour
 {
     private static MultiLanguageManager _instance;
@@ -130,9 +130,10 @@ public class MultiLanguageManager : MonoBehaviour
         };
 
         // Stop any ongoing speech when switching languages
-        TTSManager.Instance.StopSpeaking(); // Ensure no overlap with previous language
+        // TTSManager.Instance.StopSpeaking(); // Ensure no overlap with previous language
         if (CurrentLanguage != languageCode)
         {
+            TTSManager.Instance.StopSpeaking(); // Ensure no overlap with previous language
             CurrentLanguage = languageCode;
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
@@ -150,19 +151,78 @@ public class MultiLanguageManager : MonoBehaviour
     /// <summary>
     /// Translates the input text and speaks it using TTS.
     /// </summary>
+    // public void TranslateAndSpeak(string inputText, string targetLanguage)
+    // {
+    //     SwitchLanguage(targetLanguage); // Switch to the target language
+    //     StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+    //     {
+    //         TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
+    //         // Test Speak function with targetLanguage parameter
+    //    }));
+    // }
     public void TranslateAndSpeak(string inputText, string targetLanguage)
+    {   
+    if (string.IsNullOrEmpty(inputText)) return;
+
+    StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
     {
-        SwitchLanguage(targetLanguage); // Switch to the target language
-        StartCoroutine(TranslateText(inputText, targetLanguage, translatedText =>
+        if (!string.IsNullOrEmpty(translatedText))
         {
-            TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);     
-            // Test Speak function with targetLanguage parameter
-       }));
+            TTSManager.Instance?.Speak(translatedText, targetLanguage, googleTTSApiKey);
+            Debug.Log($"🗣️ Speaking translated text: '{translatedText}' in {targetLanguage}");
+        }
+    }));
     }
 
     /// <summary>
     /// Loads translations from static JSON files (currently unused).
     /// </summary>
+    
+public void TranslateUIElement(Text textComponent, string originalText)
+{
+    if (textComponent == null || string.IsNullOrEmpty(originalText)) return;
+
+    StartCoroutine(TranslateText(originalText, CurrentLanguage, translatedText =>
+    {
+        if (textComponent != null)
+        {
+            textComponent.text = translatedText;
+            Debug.Log($"🔄 Translated UI: '{originalText}' -> '{translatedText}'");
+        }
+    }));
+}
+
+public void TranslateDropdown(Dropdown dropdown, List<string> options)
+{
+    if (dropdown == null || options == null || options.Count == 0) return;
+
+    int optionsCount = options.Count;
+    List<string> translatedOptions = new List<string>();
+
+    foreach (string option in options)
+        {
+            StartCoroutine(TranslateText(option, CurrentLanguage, translatedText =>
+            {
+                if (!string.IsNullOrEmpty(translatedText))
+                {
+                    translatedOptions.Add(translatedText);
+                    
+                    // When all options are translated, update the dropdown
+                    if (translatedOptions.Count == optionsCount)
+                    {
+                        int currentValue = dropdown.value;
+                        dropdown.ClearOptions();
+                        dropdown.AddOptions(translatedOptions);
+                        dropdown.value = currentValue;
+                        dropdown.RefreshShownValue();  // Add this to refresh the dropdown display
+                        Debug.Log($"🔄 Translated dropdown options for {dropdown.gameObject.name}");
+                    }
+                }
+            }));
+        }
+}
+    
+    
     private void LoadTranslations()
     {
         // Commented out since JSON-based translations are not used
