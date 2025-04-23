@@ -56,5 +56,6 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "MRCane.sln"
+    "dotnet.defaultSolution": "MRCane.sln",
+    "FSharp.suggestGitignore": false
 }

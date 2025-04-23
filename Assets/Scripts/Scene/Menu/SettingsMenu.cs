@@ -94,19 +94,19 @@ public class SettingsMenu : MonoBehaviour
         LoadSavedLanguageChoice();
 
 
-          // Translate and speak buttons
-    Button[] buttons = FindObjectsOfType<Button>();
-    foreach (var button in buttons)
-    {
-        TranslateAndSpeakButton(button);
-    }
+    // Translate and speak buttons
+Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+foreach (var button in buttons)
+{
+    TranslateAndSpeakButton(button);
+}
 
-    // Translate and speak dropdowns
-    Dropdown[] dropdowns = FindObjectsOfType<Dropdown>();
-    foreach (var dropdown in dropdowns)
-    {
-        TranslateAndSpeakDropdown(dropdown);
-    }
+// Translate and speak dropdowns
+Dropdown[] dropdowns = FindObjectsByType<Dropdown>(FindObjectsSortMode.None);
+foreach (var dropdown in dropdowns)
+{
+    TranslateAndSpeakDropdown(dropdown);
+}
 
         /* Speak the welcome text */
         // Fetch the welcome text dynamically based on the current language
@@ -213,7 +213,7 @@ public class SettingsMenu : MonoBehaviour
     if (multiLanguageManager == null) return;
 
     // Re-translate and speak buttons
-    Button[] buttons = FindObjectsOfType<Button>();
+    Button[] buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
     foreach (var button in buttons)
     {
         if (button == null) continue;
@@ -221,7 +221,7 @@ public class SettingsMenu : MonoBehaviour
     }
 
     // Re-translate and speak dropdowns
-    Dropdown[] dropdowns = FindObjectsOfType<Dropdown>();
+    Dropdown[] dropdowns = FindObjectsByType<Dropdown>(FindObjectsSortMode.None);
     foreach (var dropdown in dropdowns)
     {
         if (dropdown == null) continue;
@@ -370,7 +370,7 @@ public void TranslateAndSpeakDropdown(Dropdown dropdown)
         useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
         moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
         languageDropdown = GameObject.Find("Canvas/SettingsMenu/LanguageModeDropdown/Dropdown").GetComponent<Dropdown>();
-        multiLanguageManager = FindObjectOfType<MultiLanguageManager>();
+        multiLanguageManager = FindFirstObjectByType<MultiLanguageManager>();
 
         if (multiLanguageManager == null)
         {
