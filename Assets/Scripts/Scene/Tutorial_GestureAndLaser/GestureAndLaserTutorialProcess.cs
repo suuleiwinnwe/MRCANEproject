@@ -33,7 +33,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
     int DialogueOrder = 0;
     int CheckOrder = 0;
     int DialogueCounter = 1;
-    void Start()
+     void Start()
     {
         Cube = GameObject.Find("Cube");
         User = GameObject.Find("User");
@@ -41,28 +41,13 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
         gesturemenu = GameObject.Find("User/PortableMenu").GetComponent<GestureMenu>();
         GripPoint = GameObject.Find("User/GripPoint");
         Cane = GameObject.Find("/User/GripPoint/Cane");
-
-
-        // instructions = "Welcome to the tutorial of Laser tool and gesture menu." +
-        //     "In this tutorial, you will learn how to use laser pointer which can give back the  spatial information ";
-        // //Cane.SetActive(false);
-        // gesturemenu.MenuClose();
-
-        instructions = "Welcome to the tutorial of the Laser tool and gesture menu. In this tutorial, you will learn how to use the laser pointer to get spatial information.";
-
+        instructions = "Welcome to the tutorial of Laser tool and gesture menu." +
+            "In this tutorial, you will learn how to use laser pointer which can give back the  spatial information ";
+        //Cane.SetActive(false);
         gesturemenu.MenuClose();
-
-        StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
-        {
-            string fallback = string.IsNullOrEmpty(translated) ? instructions : translated;
-            verbalManager_General.Speak(fallback);
-        }));
-
-
-
     }
 
-    void Update()
+     void Update()
     {
         DetectGesture();
         PresentTime = Time.time;
@@ -79,11 +64,11 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
 
 
 
-        if (CheckOrder == 8)
+        if (CheckOrder == 8 )
         {
             instructions = "Congratulations! you successfully found the cube most closed to you, let's jump back to the main menu ";
 
-            if (Vector3.Distance(User.transform.position, Target3.transform.position) < 4f)
+            if(Vector3.Distance(User.transform.position,Target3.transform.position)< 4f)
             {
                 CheckOrder++;
                 try
@@ -100,7 +85,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
                     Debug.Log("Error exists: " + e);
                 }
             }
-
+            
         }
 
 
@@ -139,7 +124,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
             Debug.Log("Error exists when open the Menu: " + e);
         }
         CheckOrder++;
-        Debug.Log("CheckOrder: " + CheckOrder);
+        Debug.Log("CheckOrder: "+ CheckOrder);
     }
 
 
@@ -190,7 +175,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
             }
         }
 
-        if (CheckOrder == 2)
+        if(CheckOrder == 2)
         {
             if (DialogueCounter == 1)
             {
@@ -199,7 +184,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
                 DialogueOrder++;
             }
 
-            if (IsMenuOn())
+           if(IsMenuOn())
             {
                 if (GestureState == 2)
                 {
@@ -240,7 +225,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
             }
         }
 
-        if (CheckOrder == 4)
+        if(CheckOrder == 4)
         {
             if (DialogueCounter == 1)
             {
@@ -273,7 +258,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
         if (CheckOrder == 5)
         {
             Debug.Log("CheckOrder = 5");
-            Debug.Log("DialogueCounter: " + DialogueCounter);
+            Debug.Log("DialogueCounter: "+ DialogueCounter);
             if (DialogueCounter == 1)
             {
                 Dialogue(DialogueOrder);
@@ -305,8 +290,8 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
         {
             if (DialogueCounter == 1)
             {
-
-                // Cane.SetActive(true);
+                
+               // Cane.SetActive(true);
                 gesturemenu.MenuOpen();
                 DialogueCounter--;
                 LaserModeCheck();
@@ -380,18 +365,8 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
         }
         try
         {
-            // verbalManager_General.StopSpeak();
-            // verbalManager_General.Speak(instructions);
-
             verbalManager_General.StopSpeak();
-
-            StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
-            {
-                 string fallback = string.IsNullOrEmpty(translated) ? instructions : translated;
-                 verbalManager_General.Speak(fallback);
-            
-            }));
-
+            verbalManager_General.Speak(instructions);
         }
         catch (InvalidOperationException e)
         {
@@ -442,7 +417,7 @@ public class GestureAndLaserTutorialProcess : MonoBehaviour
         yield return new WaitForSeconds(2);
         instructions = "Congratulations! you successfully found the cube most closed to you, let's jump back to the main menu ";
         //verbalManager_General.SpeakWaitAndCallback(instructions, () => { SceneJumpHelper.ResetThenSwitchScene("MainMenu"); });
-
+       
     }
 
 
