@@ -10,14 +10,15 @@ public static class GoogleTextToSpeech
 {
     private const string TTS_API_URL = "https://texttospeech.googleapis.com/v1/text:synthesize?key=";
 
-    // Updated voice mappings to use standard voices for better compatibility
+    // Map of language codes to voice names
     private static readonly Dictionary<string, string> LanguageVoiceMap = new Dictionary<string, string>
     {
-        { "en-US", "en-US-Standard-B" },      // English (US)
-        { "es-ES", "es-ES-Standard-A" },      // Spanish (Spain)
-        { "cmn-CN", "cmn-CN-Standard-A" },    // Chinese (Mandarin)
-        { "tr-TR", "tr-TR-Standard-A" },      // Turkish
-        { "ru-RU", "ru-RU-Standard-A" }       // Russian
+        { "en-US", "en-US-Standard-B" }, // English (US)
+        { "es-ES", "es-ES-Chirp3-HD-Aoede" }, // Spanish (Spain)
+        { "cmn-CN", "cmn-CN-Chirp3-HD-Aoede" }, // Chinese (Mandarin)
+        { "tr-TR", "tr-TR-Chirp3-HD-Aoede" }, // Turkish
+        { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }  // Russian
+        // Add more languages as needed
     };
 
     [Serializable]
@@ -30,17 +31,13 @@ public static class GoogleTextToSpeech
     private class Voice
     {
         public string languageCode;
-        public string name;
-        public string ssmlGender = "NEUTRAL";  // Added gender parameter
+        public string name; // Voice name (e.g., "es-ES-Chirp3-HD-Aoede")
     }
 
     [Serializable]
     private class AudioConfig
     {
         public string audioEncoding = "MP3";
-        public double speakingRate = 1.0;      // Normal speaking rate
-        public double pitch = 0.0;             // Default pitch
-        public double volumeGainDb = 0.0;      // Default volume
     }
 
     [Serializable]
@@ -57,106 +54,78 @@ public static class GoogleTextToSpeech
         public string audioContent;
     }
 
-   public static IEnumerator SynthesizeSpeech(string text, string languageCode, string apiKey, Action<AudioClip> onComplete)
-{
-    if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(languageCode) || string.IsNullOrEmpty(apiKey))
+    public static IEnumerator SynthesizeSpeech(string text, string languageCode, string apiKey, Action<AudioClip> onComplete)
     {
-        Debug.LogError(" Invalid parameters provided to SynthesizeSpeech");
-        onComplete?.Invoke(null);
-        yield break;
-    }
-
-    // Get the appropriate voice name for the language code
-    if (!LanguageVoiceMap.TryGetValue(languageCode, out string voiceName))
-    {
-        Debug.LogWarning($" No voice found for language code: {languageCode}. Using default voice.");
-        languageCode = "en-US";
-        voiceName = LanguageVoiceMap[languageCode];
-    }
-
-    Debug.Log($"🗣️ Using voice: {voiceName} for language: {languageCode}");
-
-    var requestObj = new TTSRequest
-    {
-        input = new Input { text = text },
-        voice = new Voice 
-        { 
-            languageCode = languageCode,
-            name = voiceName,
-            ssmlGender = "NEUTRAL"
-        },
-        audioConfig = new AudioConfig 
-        { 
-            audioEncoding = "MP3",
-            speakingRate = 1.0,
-            pitch = 0.0,
-            volumeGainDb = 0.0
-        }
-    };
-
-    string jsonBody = JsonConvert.SerializeObject(requestObj);
-    byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
-
-    string requestUrl = TTS_API_URL + apiKey;
-    Debug.Log($"📡 Sending TTS request for text: '{text}' in {languageCode}");
-
-    UnityWebRequest request = new UnityWebRequest(requestUrl, "POST");
-    request.uploadHandler = new UploadHandlerRaw(bodyRaw);
-    request.downloadHandler = new DownloadHandlerBuffer();
-    request.SetRequestHeader("Content-Type", "application/json");
-
-    yield return request.SendWebRequest();
-
-    if (request.result == UnityWebRequest.Result.Success)
-    {
-        TTSResponse response = null;
-        try
+        // Get the appropriate voice name for the language code
+        string voiceName;
+        if (LanguageVoiceMap.ContainsKey(languageCode))
         {
-            response = JsonConvert.DeserializeObject<TTSResponse>(request.downloadHandler.text);
+            voiceName = LanguageVoiceMap[languageCode];
         }
-        catch (Exception ex)
+        else
         {
-            Debug.LogError($" Error deserializing TTS response: {ex.Message}");
-            onComplete?.Invoke(null);
-            yield break;
+            Debug.LogWarning($"⚠️ No voice found for language code: {languageCode}. Using default voice.");
+            voiceName = "en-US-Standard-B"; // Default voice
         }
 
-        if (response == null)
+        var requestObj = new TTSRequest
         {
-            Debug.LogError(" TTS response is null");
-            onComplete?.Invoke(null);
-            yield break;
-        }
+            input = new Input { text = text },
+            voice = new Voice { languageCode = languageCode, name = voiceName },
+            audioConfig = new AudioConfig { audioEncoding = "MP3" }
+        };
 
-        byte[] audioData = Convert.FromBase64String(response.audioContent);
-        string path = System.IO.Path.Combine(Application.persistentDataPath, $"temp_speech_{languageCode}.mp3");
-        System.IO.File.WriteAllBytes(path, audioData);
-        Debug.Log($"💾 Audio file saved to: {path}");
+        string jsonBody = JsonConvert.SerializeObject(requestObj);
+        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
 
-        UnityWebRequest audioRequest = UnityWebRequestMultimedia.GetAudioClip("file://" + path, AudioType.MPEG);
-        yield return audioRequest.SendWebRequest();
+        string requestUrl = TTS_API_URL + apiKey;
+        Debug.Log($"📡 Sending request to: {requestUrl}");
+        Debug.Log($"📤 JSON Body: {jsonBody}");
 
-        if (audioRequest.result == UnityWebRequest.Result.Success)
+        UnityWebRequest request = new UnityWebRequest(requestUrl, "POST");
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        yield return request.SendWebRequest();
+
+        if (request.result == UnityWebRequest.Result.Success)
         {
-            AudioClip clip = DownloadHandlerAudioClip.GetContent(audioRequest);
-            Debug.Log($" Successfully created audio clip for {languageCode}");
+            var response = JsonConvert.DeserializeObject<TTSResponse>(request.downloadHandler.text);
+            byte[] audioData = Convert.FromBase64String(response.audioContent);
+
+            string path = System.IO.Path.Combine(Application.persistentDataPath, "temp_speech.mp3");
+            System.IO.File.WriteAllBytes(path, audioData);
+
+            UnityWebRequest audioRequest = UnityWebRequestMultimedia.GetAudioClip("file://" + path, AudioType.MPEG);
+
+            yield return audioRequest.SendWebRequest();
+
+            AudioClip clip = null;
+
+            if (audioRequest.result == UnityWebRequest.Result.Success)
+            {
+                try
+                {
+                    clip = DownloadHandlerAudioClip.GetContent(audioRequest);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"❌ Error processing audio request: {ex.Message}");
+                }
+            }
+            else
+            {
+                Debug.LogError("❌ Failed to load audio clip: " + audioRequest.error);
+            }
+
             onComplete?.Invoke(clip);
         }
         else
         {
-            Debug.LogError($" Failed to load audio clip: {audioRequest.error}");
+            Debug.LogError($"❌ Google TTS API Error: {request.error}");
+            Debug.LogError($"📥 Response: {request.downloadHandler.text}");
             onComplete?.Invoke(null);
         }
-
-        audioRequest.Dispose();
     }
-    else
-    {
-        Debug.LogError($" Google TTS API Error: {request.error}");
-        Debug.LogError($" Response: {request.downloadHandler.text}");
-        onComplete?.Invoke(null);
-    }
-
-    request.Dispose();
-}
 }
