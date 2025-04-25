@@ -24,6 +24,45 @@ public class TTSManager : MonoBehaviour
         }
     }
 
+    // public void Speak(string translatedText, string languageCode, string apiKey)
+    // {
+    //     if (isSpeaking)
+    //     {
+    //         Debug.LogWarning("⚠️ TTSManager: Already speaking, stopping current speech.");
+    //         StopSpeaking();
+    //     }
+
+    //     // Always use the current language from MultiLanguageManager
+    //     string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
+
+    //     Debug.Log($"🗣️ TTSManager: Preparing to speak text: '{translatedText}' in language: {currentLanguage}");
+
+    //     isSpeaking = true;
+
+    //     // Generate speech from the text using the current language
+    //     Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, currentLanguage, apiKey, clip =>
+    //     {
+    //         if (clip != null)
+    //         {
+    //             if (audioSource != null)
+    //             {
+    //                 audioSource.clip = clip;
+    //                 audioSource.Play();
+    //                 Debug.Log($"🔊 TTSManager: Playback started in {currentLanguage}");
+    //             }
+    //             else
+    //             {
+    //                 Debug.LogError("❌ TTSManager: AudioSource is null");
+    //             }
+    //         }
+    //         else
+    //         {
+    //             Debug.LogWarning($"⚠️ TTSManager: Failed to load clip for language: {currentLanguage}");
+    //         }
+    //         isSpeaking = false;
+    //     }));
+    // }
+
     public void Speak(string translatedText, string languageCode, string apiKey)
     {
         if (isSpeaking)
@@ -34,12 +73,19 @@ public class TTSManager : MonoBehaviour
 
         // Always use the current language from MultiLanguageManager
         string currentLanguage = MultiLanguageManager.Instance.CurrentLanguage;
-        
+
+        // 🛠 FIX: Map short language codes to full codes for Google TTS
+        if (currentLanguage == "en") currentLanguage = "en-US";
+        else if (currentLanguage == "tr") currentLanguage = "tr-TR";
+        else if (currentLanguage == "es") currentLanguage = "es-ES";
+        else if (currentLanguage == "zh") currentLanguage = "cmn-CN";
+        else if (currentLanguage == "ru") currentLanguage = "ru-RU";
+
         Debug.Log($"🗣️ TTSManager: Preparing to speak text: '{translatedText}' in language: {currentLanguage}");
 
         isSpeaking = true;
 
-        // Generate speech from the text using the current language
+        // Generate speech from the text using the fixed currentLanguage
         Instance.StartCoroutine(GoogleTextToSpeech.SynthesizeSpeech(translatedText, currentLanguage, apiKey, clip =>
         {
             if (clip != null)
@@ -62,6 +108,7 @@ public class TTSManager : MonoBehaviour
             isSpeaking = false;
         }));
     }
+
 
     public void StopSpeaking()
     {
