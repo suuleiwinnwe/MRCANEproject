@@ -246,7 +246,7 @@ public void OnMenuOptionSelected(Text selectedText)
         useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
         moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
         languageDropdown = GameObject.Find("Canvas/SettingsMenu/LanguageModeDropdown/Dropdown").GetComponent<Dropdown>();
-        multiLanguageManager = FindObjectOfType<MultiLanguageManager>();
+        multiLanguageManager = FindFirstObjectByType<MultiLanguageManager>();
 
         if (multiLanguageManager == null)
         {
