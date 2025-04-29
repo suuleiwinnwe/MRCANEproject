@@ -285,6 +285,26 @@ public class MultiLanguageManager : MonoBehaviour
     });
 }
 
+    public void TranslateDropdown(Dropdown dropdown, List<string> keys)
+{
+    if (dropdown == null || keys == null || keys.Count == 0) return;
+
+    List<string> translatedOptions = new List<string>();
+
+    foreach (var key in keys)
+    {
+        TranslateText(key, CurrentLanguage, translatedText =>
+        {
+            translatedOptions.Add(!string.IsNullOrEmpty(translatedText) ? translatedText : key);
+
+            if (translatedOptions.Count == keys.Count)
+            {
+                dropdown.ClearOptions();
+                dropdown.AddOptions(translatedOptions);
+            }
+        });
+    }
+}
    
 
 
