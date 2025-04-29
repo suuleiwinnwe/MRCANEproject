@@ -6,7 +6,6 @@ using System.Text;
 using Newtonsoft.Json;
 using UnityEngine.Networking;
 using System.Collections;
-using UnityEngine.UI;
 
 public class MultiLanguageManager : MonoBehaviour
 {
@@ -271,28 +270,6 @@ public class MultiLanguageManager : MonoBehaviour
             onTranslationComplete?.Invoke(inputText);
         }
     }
-
-    public void TranslateDropdown(Dropdown dropdown, List<string> keys, string targetLanguage)
-{
-    if (dropdown == null || keys == null || keys.Count == 0) return;
-
-    List<string> translatedOptions = new List<string>();
-
-    foreach (var key in keys)
-    {
-        StartCoroutine(TranslateText(key, targetLanguage, translatedText =>
-        {
-            translatedOptions.Add(!string.IsNullOrEmpty(translatedText) ? translatedText : key);
-
-            // Once all translations are done, update the dropdown
-            if (translatedOptions.Count == keys.Count)
-            {
-                dropdown.ClearOptions();
-                dropdown.AddOptions(translatedOptions);
-            }
-        }));
-    }
-}
 
     [Serializable]
     private class ApiConfig

@@ -45,7 +45,6 @@ public class SettingsMenu : MonoBehaviour
             multiLanguageManager.SwitchLanguage(savedLanguage);
 
             TranslateMenuOptions();
-            TranslateDropdownOptions();
         }
         else
         {
@@ -105,61 +104,21 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
-    private void TranslateDropdownOptions()
-{
-    if (multiLanguageManager == null) return;
-
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
-
-    // Translate Head Rotation Mode dropdown
-    multiLanguageManager.TranslateDropdown(
-        headRotateModeDrop,
-        new List<string> { "Airpod", "AR Face" },
-        currentLanguage
-    );
-
-    // Translate Measurement System dropdown
-    multiLanguageManager.TranslateDropdown(
-        measureSystemDrop,
-        new List<string> { "US", "Metric" },
-        currentLanguage
-    );
-
-    // Translate Movement Mode dropdown
-    multiLanguageManager.TranslateDropdown(
-        moveControlModeDrop,
-        new List<string> { "Touch", "Auto" },
-        currentLanguage
-    );
-
-    // Translate Language dropdown
-    multiLanguageManager.TranslateDropdown(
-        languageDropdown,
-        new List<string> { "English", "Spanish", "Chinese", "Turkish", "Russian" },
-        currentLanguage
-    );
-}
-
     private void OnLanguageChanged(string newLanguage)
-{
-    Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
-
-    if (multiLanguageManager == null)
     {
-        Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
-        return;
+        Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
+
+        if (multiLanguageManager == null)
+        {
+            Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
+            return;
+        }
+
+        TranslateMenuOptions();
+
+        string updatedWelcomeText = "Welcome to the Settings Menu!";
+        multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
     }
-
-    // Translate dropdown options
-    TranslateDropdownOptions();
-
-    // Translate other menu options
-    TranslateMenuOptions();
-
-    // Update and speak the welcome text
-    string updatedWelcomeText = "Welcome to the Settings Menu!";
-    multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
-}
 
     public void OnMenuOptionSelected(Text selectedText)
     {
