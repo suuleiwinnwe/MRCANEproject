@@ -6,6 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using UnityEngine.Networking;
 using System.Collections;
+using UnityEngine.UI;
 
 public class MultiLanguageManager : MonoBehaviour
 {
@@ -270,6 +271,22 @@ public class MultiLanguageManager : MonoBehaviour
             onTranslationComplete?.Invoke(inputText);
         }
     }
+
+    public void TranslateUIElement(Text uiText, string key)
+{
+    if (uiText == null || string.IsNullOrEmpty(key)) return;
+
+    TranslateText(key, CurrentLanguage, translatedText =>
+    {
+        if (!string.IsNullOrEmpty(translatedText))
+        {
+            uiText.text = translatedText;
+        }
+    });
+}
+
+   
+
 
     [Serializable]
     private class ApiConfig
