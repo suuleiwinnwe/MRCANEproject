@@ -8,38 +8,20 @@ using UnityEngine.SceneManagement;
 public class LayoutLearner : MonoBehaviour
 {
     private GameObject lastSelectedObject;
-
-
     private AudioSource source;
-
-    private VerbalManager_General verbalManager_General;    // The class controls text to speech
-
+    private VerbalManager_General verbalManager_General;
     private VibrationManager_Feedback vibrationManagerFb;
 
     private string objName;
 
-    private string instructions = "Welcome to the Learning Layout Module! This guide will help you build a mental map of the layout through simple touch interactions.Explore and learn room layouts by touching the screen and moving the touch screen from top to bottom, left to right.";
-    //private string instructions = "레이아웃 학습 모듈에 오신 것을 환영합니다! 이 가이드는 간단한 터치 상호작용을 통해 레이아웃에 대한 정신적 지도를 만드는 데 도움이 되며, 화면을 터치하고 터치스크린을 위에서 아래로, 왼쪽에서 오른쪽으로 움직여 방 레이아웃을 탐색하고 학습할 수 있습니다.";
-
-
-
-    // Replace with a dynamic translation call
+    private string instructions = "Welcome to the Learning Layout Module! This guide will help you build a mental map of the layout through simple touch interactions. Explore and learn room layouts by touching the screen and moving the touchscreen from top to bottom, left to right.";
     private string instructions2 = ""; // Store the translated version
 
+    private List<string> ignoreLst = new List<string>() { "Window", "Floor" };
+    string mainMenu; // Stores the main menu scene name
 
-    private List<string> ignoreLst = new List<string>()
-    {
-        "Window", "Floor"
-    };
-
-    string mainMenu;                    // the variable stores the mainMenu name
-
-    // Double click interval (seconds)
-    public float doubleClickTime = 0.2f;
-
-    // Keep track of the last click or touch
-    private float lastClickTime = 0f;
-
+    public float doubleClickTime = 0.2f; // Double-click interval (seconds)
+    private float lastClickTime = 0f;    // Track last click time
 
     private void Start()
     {
@@ -49,12 +31,11 @@ public class LayoutLearner : MonoBehaviour
         StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
         {
             instructions2 = translated;
-            verbalManager_General.Speak(instructions2); // Speak the translated text
+            verbalManager_General.Speak(instructions2);
         }));
     }
 
-
-    void Update()
+    private void Update()
     {
 #if UNITY_IOS && !UNITY_EDITOR
         if (Input.touchCount > 0)
@@ -64,22 +45,17 @@ public class LayoutLearner : MonoBehaviour
 
             if (touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)
             {
-                // Radiate from the camera position
                 Ray ray = Camera.main.ScreenPointToRay(touch.position);
                 RaycastHit hit;
 
-                // If the ray hits the object
                 if (Physics.Raycast(ray, out hit))
                 {
-                    // Get the Selected Object
                     GameObject selectedObject = hit.collider.gameObject;
-
-                    // Print the Selected object name
                     Debug.Log("Tapped on: " + selectedObject.name);
+
                     if (selectedObject == lastSelectedObject)
                         return;
 
-                    // Reset the last selected object color
                     if (lastSelectedObject != null)
                     {
                         source = lastSelectedObject.GetComponent<AudioSource>();
@@ -88,23 +64,22 @@ public class LayoutLearner : MonoBehaviour
                         MMVibrationManager.StopAllHaptics();
                         Renderer lastRenderer = lastSelectedObject.GetComponent<Renderer>();
                         if (lastRenderer != null)
-                        {
                             lastRenderer.material.color = Color.white;
-                        }
                     }
 
-
-                    // Change the currently selected object color
-                    source = selectedObject.GetComponent<AudioSource>();
-                    if (source)
-                        source.Play();
+                    // 🎯 [COMMENTED OUT]
+                    // This block plays any attached AudioSource clip, causing unwanted piano sounds.
+                    // We want to ONLY hear the translated spoken name (via TTS), so we disable it.
+                    //
+                    // source = selectedObject.GetComponent<AudioSource>();
+                    // if (source)
+                    //     source.Play();
 
                     string name = selectedObject.transform.parent.name;
                     if (!ignoreLst.Contains(name))
                     {
                         objName = name;
 
-                        // NEW : Translate object name before speaking it
                         StartCoroutine(MultiLanguageManager.Instance.TranslateText(name, MultiLanguageManager.Instance.CurrentLanguage, translated =>
                         {
                             string fallback = string.IsNullOrEmpty(translated) ? name : translated;
@@ -116,11 +91,8 @@ public class LayoutLearner : MonoBehaviour
 
                     Renderer objectRenderer = selectedObject.GetComponent<Renderer>();
                     if (objectRenderer != null)
-                    {
                         objectRenderer.material.color = Color.red;
-                    }
 
-                    // Records the currently selected object
                     lastSelectedObject = selectedObject;
                 }
             }
@@ -139,19 +111,13 @@ public class LayoutLearner : MonoBehaviour
 #if UNITY_EDITOR
         if (Input.GetMouseButtonDown(0))
         {
-
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             RaycastHit hit;
 
-
             if (Physics.Raycast(ray, out hit))
             {
-
                 GameObject selectedObject = hit.collider.gameObject;
-
-
                 Debug.Log("Clicked on: " + selectedObject.name);
-
 
                 if (lastSelectedObject != null)
                 {
@@ -160,38 +126,28 @@ public class LayoutLearner : MonoBehaviour
                         source.Stop();
                     Renderer lastRenderer = lastSelectedObject.GetComponent<Renderer>();
                     if (lastRenderer != null)
-                    {
                         lastRenderer.material.color = Color.white;
-                    }
                 }
 
+                // [COMMENTED OUT]
+                // This block plays any attached AudioSource clip, causing unwanted piano sounds.
+                // We want to ONLY hear the translated spoken name (via TTS), so we disable it.
+                //
+                // source = selectedObject.GetComponent<AudioSource>();
+                // if (source)
+                //     source.Play();
 
-                source = selectedObject.GetComponent<AudioSource>();
-                if (source)
-                    source.Play();
-                // SpeakFeedbackVerbal(selectedObject.transform.parent.name);    // Line commented out for now 
-
-
-                // Get the object name from its parent, this will be what we want to translate)
                 string editorName = selectedObject.transform.parent.name;
 
-                //  Call the Google Translate API to translate the name to the current language
                 StartCoroutine(MultiLanguageManager.Instance.TranslateText(editorName, MultiLanguageManager.Instance.CurrentLanguage, translated =>
                 {
-                    // If translation fails or is empty, fall back to the original name, this is just in case it fails 
                     string fallback = string.IsNullOrEmpty(translated) ? editorName : translated;
-
-                    //  Speak the translated name using text-to-speech (UAP plugin)
                     SpeakFeedbackVerbal(fallback);
                 }));
 
-                Debug.LogError("=========Speek  " + selectedObject.gameObject.name);
                 Renderer objectRenderer = selectedObject.GetComponent<Renderer>();
                 if (objectRenderer != null)
-                {
                     objectRenderer.material.color = Color.red;
-                }
-
 
                 lastSelectedObject = selectedObject;
             }
@@ -199,66 +155,40 @@ public class LayoutLearner : MonoBehaviour
 #endif
     }
 
-    /// <summary>
-    /// The function uses TextToSpeech function from UAP Accessibility Plugin to speak a text
-    /// </summary>
-    /// 
-
-
-
-public void SpeakFeedbackVerbal(string finalText)
-{
-    Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
-
-    string languageCode = MultiLanguageManager.Instance.CurrentLanguage;            //Fixing redundancy errors 
-    string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
-
-    if (TTSManager.Instance != null)
+    public void SpeakFeedbackVerbal(string finalText)
     {
-        TTSManager.Instance.Speak(finalText, languageCode, apiKey);
+        Debug.Log("🔊 SpeakFeedbackVerbal() called with: " + finalText);
+
+        string languageCode = MultiLanguageManager.Instance.CurrentLanguage;
+        string apiKey = MultiLanguageManager.Instance.GetTTSApiKey();
+
+        if (TTSManager.Instance != null)
+        {
+            TTSManager.Instance.Speak(finalText, languageCode, apiKey);
+        }
+        else
+        {
+            Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
+        }
     }
-    else
-    {
-        Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
-    }
-}
 
-
-
-
-
-
-
-
-
-
-
-
-    /// <summary>
-    /// The function will stop any verbal speech which is playing by using UAP
-    /// </summary>
     public void StopVerbalFeedback()
     {
         if (UAP_AccessibilityManager.IsSpeaking())
             UAP_AccessibilityManager.StopSpeaking();
     }
 
-
     private void DetectMouseDoubleClick()
     {
-        // Detect the start of the click
         if (Input.GetMouseButtonDown(0))
         {
-            // Get current time
             float currentTime = Time.time;
 
-            // Check the time interval between clicks
             if (currentTime - lastClickTime <= doubleClickTime)
             {
-                SceneJumpHelper.ResetThenSwitchScene(mainMenu);      // do all the resets needed then back to the main menu
+                SceneJumpHelper.ResetThenSwitchScene(mainMenu);
             }
 
-            // Update the time of last click
             lastClickTime = currentTime;
         }
     }
@@ -269,20 +199,15 @@ public void SpeakFeedbackVerbal(string finalText)
         {
             Touch touch = Input.GetTouch(0);
 
-            // Detect the start of the touch
             if (touch.phase == TouchPhase.Began)
             {
-                // Get current time
                 float currentTime = Time.time;
 
-                // Check the time interval between touches
                 if (currentTime - lastClickTime <= doubleClickTime)
                 {
-                    // double click detected
                     SceneManager.LoadScene(mainMenu);
                 }
 
-                // Update the time of last touch
                 lastClickTime = currentTime;
             }
         }
