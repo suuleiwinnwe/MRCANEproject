@@ -92,7 +92,7 @@ public class SceneInitialGuide : MonoBehaviour
     /// 2. After translation, starts the instruction session with the translated text
     /// 3. Optionally speaks the translated instruction using TTSManager
     /// </summary>
-    IEnumerator TranslateAndStartInstruction()         //very important function, we will use this for translations in this scene
+    IEnumerator TranslateAndStartInstruction()         //[NEW ADDITION] very important function, we will use this for translations in this scene
     {
         // Get saved language and apply it
         string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
