@@ -33,45 +33,44 @@ public class SettingsMenu : MonoBehaviour
     static public bool beenActivated = false;
 
     private void Start()
-{
-    beenActivated = true;
-    InitVariables();
-
-    if (multiLanguageManager != null)
     {
-        multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
+        beenActivated = true;
+        InitVariables();
 
-        string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
-        multiLanguageManager.SwitchLanguage(savedLanguage);
+        if (multiLanguageManager != null)
+        {
+            multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
 
-        TranslateMenuOptions();
-        ClearAndTranslateDropdownOptions(); // Populate dropdown options on start
+            string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+            multiLanguageManager.SwitchLanguage(savedLanguage);
+
+            TranslateMenuOptions();
+        }
+        else
+        {
+            Debug.LogError("MultiLanguageManager not found in the scene.");
+        }
+
+        if (!UAP_AccessibilityManager.IsEnabled())
+        {
+            Debug.LogWarning("⚠️ UAP not enabled. Enabling now...");
+            UAP_AccessibilityManager.EnableAccessibility(true);
+        }
+
+        LoadSavedHeadControlChoice();
+        LoadSavedSpeechRateChoice();
+        LoadSavedMeasureSystemChoice();
+        LoadSavedUseInstructionChoice();
+        LoadSavedMoveControlChoice();
+        LoadSavedLanguageChoice();
+
+        // Speak welcome text
+        string welcomeText = "Welcome to the Settings Menu!";
+        string lang = multiLanguageManager.CurrentLanguage;
+        string apiKey = multiLanguageManager.GetTTSApiKey();
+        TTSManager.Instance.Speak(welcomeText, lang, apiKey);
+        Debug.Log(welcomeText);
     }
-    else
-    {
-        Debug.LogError("MultiLanguageManager not found in the scene.");
-    }
-
-    if (!UAP_AccessibilityManager.IsEnabled())
-    {
-        Debug.LogWarning("⚠️ UAP not enabled. Enabling now...");
-        UAP_AccessibilityManager.EnableAccessibility(true);
-    }
-
-    LoadSavedHeadControlChoice();
-    LoadSavedSpeechRateChoice();
-    LoadSavedMeasureSystemChoice();
-    LoadSavedUseInstructionChoice();
-    LoadSavedMoveControlChoice();
-    LoadSavedLanguageChoice();
-
-    // Speak welcome text
-    string welcomeText = "Welcome to the Settings Menu!";
-    string lang = multiLanguageManager.CurrentLanguage;
-    string apiKey = multiLanguageManager.GetTTSApiKey();
-    TTSManager.Instance.Speak(welcomeText, lang, apiKey);
-    Debug.Log(welcomeText);
-}
 
     private void TranslateMenuOptions()
     {
@@ -105,73 +104,21 @@ public class SettingsMenu : MonoBehaviour
         }
     }
 
-    private void ClearAndTranslateDropdownOptions()
-{
-    if (multiLanguageManager == null) return;
-
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
-
-    // Populate Head Rotation Mode dropdown
-    multiLanguageManager.PopulateDropdownOptions(
-        headRotateModeDrop,
-        new List<string> { "Airpod", "AR Face" },
-        currentLanguage
-    );
-
-    // Populate Measurement System dropdown
-    multiLanguageManager.PopulateDropdownOptions(
-        measureSystemDrop,
-        new List<string> { "US", "Metric" },
-        currentLanguage
-    );
-
-    // Populate Movement Mode dropdown
-    multiLanguageManager.PopulateDropdownOptions(
-        moveControlModeDrop,
-        new List<string> { "Touch", "Auto" },
-        currentLanguage
-    );
-
-    // Populate Language dropdown
-    multiLanguageManager.PopulateDropdownOptions(
-        languageDropdown,
-        new List<string> { "English", "Spanish", "Chinese", "Turkish", "Russian" },
-        currentLanguage,
-        () =>
-        {
-            // Ensure the dropdown reflects the current language
-            for (int i = 0; i < languageDropdown.options.Count; i++)
-            {
-                if (languageDropdown.options[i].text == currentLanguage)
-                {
-                    languageDropdown.value = i;
-                    break;
-                }
-            }
-        }
-    );
-}
-
     private void OnLanguageChanged(string newLanguage)
-{
-    Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
-
-    if (multiLanguageManager == null)
     {
-        Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
-        return;
+        Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
+
+        if (multiLanguageManager == null)
+        {
+            Debug.LogError("MultiLanguageManager is null. Cannot update UI elements.");
+            return;
+        }
+
+        TranslateMenuOptions();
+
+        string updatedWelcomeText = "Welcome to the Settings Menu!";
+        multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
     }
-
-    // Translate dropdown options
-    ClearAndTranslateDropdownOptions();
-
-    // Translate other menu options
-    TranslateMenuOptions();
-
-    // Update and speak the welcome text
-    string updatedWelcomeText = "Welcome to the Settings Menu!";
-    multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
-}
 
     public void OnMenuOptionSelected(Text selectedText)
     {
