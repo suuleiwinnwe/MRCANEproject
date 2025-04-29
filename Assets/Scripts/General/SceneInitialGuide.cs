@@ -4,29 +4,29 @@ using UnityEngine;
 using System.IO;
 using System.Threading.Tasks;
 
-
 public class SceneInitialGuide : MonoBehaviour
 {
-    bool isRunning = false;                                 // bool variable indicates whether a the "Scene Initial Guide" is running or not
+    bool isRunning = false;                                 // bool variable indicates whether the "Scene Initial Guide" is running or not
 
-    public bool hasInitialInstruction = false;              // variable signify whether this scene has initial instruction session or not
+    public bool hasInitialInstruction = false;              // variable signify whether this scene has an initial instruction session or not
     public bool hasInitialNavigation = false;               // bool variable indicates whether we have an initial navigation session. We will place it right after finishing the initial instruction session
 
     InstructionManager instructionManager;                  // the instruction manager class which provides interactable in-scene instruction
     NavigationManager navigationManager;                    // the navigation manager
 
     public TextAsset instructionTextFile;                   // the variable for storing initial instruction text file
-    public string signForSplit = "<br>";                    // sign for splitting the instruction text
-    string instructionText = "";                            // instruction text (default is empty)
+    public string signForSplit = "<br>";                     // sign for splitting the instruction text
+    string instructionText = "";                             // instruction text (default is empty)
+    string translatedInstructionText = "";                   // 🎯 translated version of instruction text
 
     /* The name of navigation system (GameObject name)
      * which is used for initial navigation session 
      * Why do we ask for this? ===> Because a scene can 
-     * have multiple navigation system for different purpose */
+     * have multiple navigation systems for different purposes */
     public string navigationSystemName = "NavigationSystem";
 
     public List<AudioClip> audiosForInstruction = new();    // A list of AudioClips to play during instruction
-    public List<int> playAudioAt = new();                   // "Play audio at which instruction" ===> a list of integer means the index of instruction ===> the list is used to identify after which instruction (by their index), we play the audioClip
+    public List<int> playAudioAt = new();                   // "Play audio at which instruction" ===> a list of integers means the index of instruction ===> the list is used to identify after which instruction (by their index), we play the audioClip
 
 
     // Start is called before the first frame update
@@ -43,7 +43,6 @@ public class SceneInitialGuide : MonoBehaviour
         Invoke(nameof(StartInitialGuideProcess), 0.5f);
     }
 
-
     /// <summary>
     /// Function kicks off all the initial processes, includes:
     /// 1. Initial instruction session
@@ -58,14 +57,12 @@ public class SceneInitialGuide : MonoBehaviour
         AsyncStartInitNavigation();
     }
 
-
     /// <summary>
     /// Function which is able to start the initial instruction session when entering the scene
     ///
     /// [Note]
     /// For starting the initial instruction session, the developer must select "hasInitialInstruction == true"
     /// in Unity Editor, under script "InitialInstructionManager.cs".
-    /// 
     /// </summary>
     void StartInitInstruction()
     {
@@ -82,27 +79,67 @@ public class SceneInitialGuide : MonoBehaviour
             instructionManager.AudiosForInstruction = audiosForInstruction;
             instructionManager.PlayAudioAt = playAudioAt;
 
-            /* Start the initial instruciton session */
-            instructionManager.StartInstructionSystem(instructionText, signForSplit);
+            /* 🎯 NEW: Start coroutine to translate and then start instruction */
+            StartCoroutine(TranslateAndStartInstruction());
         }
     }
 
+    /// <summary>
+    /// Coroutine that translates the instruction text into the selected language and then starts the instruction system
+    ///
+    /// [NEW ADDITION]
+    /// 1. Translates the instruction text using MultiLanguageManager
+    /// 2. After translation, starts the instruction session with the translated text
+    /// 3. Optionally speaks the translated instruction using TTSManager
+    /// </summary>
+    IEnumerator TranslateAndStartInstruction()         //very important function, we will use this for translations in this scene
+    {
+        // Get saved language and apply it
+        string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+        MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
+
+        bool translationCompleted = false;
+
+        // Request translation
+        MultiLanguageManager.Instance.TranslateText(instructionText, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+        {
+            // If translation is empty, fallback to the original English text
+            translatedInstructionText = string.IsNullOrEmpty(translated) ? instructionText : translated;
+            translationCompleted = true;
+        });
+
+        // Wait until translation finishes
+        while (!translationCompleted)
+            yield return null;
+
+        /* Start the initial instruction session using the translated text */
+        instructionManager.StartInstructionSystem(translatedInstructionText, signForSplit);
+
+        /* Speak the translated instruction text (Optional) */
+        if (TTSManager.Instance != null)
+        {
+            TTSManager.Instance.Speak(translatedInstructionText, MultiLanguageManager.Instance.CurrentLanguage, MultiLanguageManager.Instance.GetTTSApiKey());
+        }
+        else
+        {
+            Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
+        }
+    }
 
     /// <summary>
     /// Wait the instruction manager to end before starting the initial navigation session
     ///
     /// [Note]
-    /// 1.For the initial navigation session to start after finishing the instruction session, the developer 
+    /// 1. For the initial navigation session to start after finishing the instruction session, the developer 
     /// must select "FollowedByNavSession = true" in Unity Editor, under script "InitialInstructionManager.cs".
     /// 
     /// 2. If the initial instruction session is never started, and developer selected "FollowedByNavSession = true",
-    /// the initial navigation session will start right a way after entering the scene
-    /// 
+    /// the initial navigation session will start right away after entering the scene
     /// </summary>
     async void AsyncStartInitNavigation()
     {
         /* Wait for the instruction session to finish running */
-        while (hasInitialInstruction && instructionManager.IsRunning)
+        while (hasInitialInstruction && instructionManager != null && instructionManager.IsRunning)
         {
             await Task.Yield();
         }
@@ -118,7 +155,7 @@ public class SceneInitialGuide : MonoBehaviour
         }
 
         /* Wait for the navigation tour to end before updating the "isRunning" boolean variable */
-        while (hasInitialNavigation && navigationManager.IsRunning)
+        while (hasInitialNavigation && navigationManager != null && navigationManager.IsRunning)
         {
             await Task.Yield();
         }
@@ -127,7 +164,6 @@ public class SceneInitialGuide : MonoBehaviour
         Debug.Log("Scene Initial Guide ended!");
     }
 
-
     /// <summary>
     /// Getter of the isRunning boolean value
     /// </summary>
@@ -135,6 +171,4 @@ public class SceneInitialGuide : MonoBehaviour
     {
         get { return isRunning; }
     }
-
 }
-
