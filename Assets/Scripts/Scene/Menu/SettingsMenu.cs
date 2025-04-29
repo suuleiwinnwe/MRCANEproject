@@ -6,140 +6,104 @@ using UnityEngine.UI;
 
 public class SettingsMenu : MonoBehaviour
 {
-    Dropdown headRotateModeDrop;                         // The dropdown list that for selecting which mode (Airpod or ARFace) is used to control head rotation in this App
-    Slider speechRateSlider;                              // Slider for selecting speech rate
-    Text speechRateTextBoard;                            // The text board which show the speech rate to user
-    Dropdown measureSystemDrop;                          // The dropdown list that for selecting which measurement system to use in this App
-    Toggle useInstructionToggle;                         // Toggle for selecting to use in-game instruction system or not
-    Dropdown moveControlModeDrop;                        // Dropdown for selecting movement control mode
-    Dropdown languageDropdown;                           // Dropdown for selecting language
-    MultiLanguageManager multiLanguageManager;           // Reference to the MultiLanguageManager for handling translations
+    Dropdown headRotateModeDrop;
+    Slider speechRateSlider;
+    Text speechRateTextBoard;
+    Dropdown measureSystemDrop;
+    Toggle useInstructionToggle;
+    Dropdown moveControlModeDrop;
+    Dropdown languageDropdown;
+    MultiLanguageManager multiLanguageManager;
 
-    public static string headControlChoice = "Airpod";   // [Default = "Airpod"] how to control avatar's head rotation
-    public static string measureSystem = "US";           // [Valid value: "US" or "Imperial". Default = US] The default measurement system in this App is "US"
-    public static bool useInstruction = false;           // [Default = FALSE] indicates whether to allow using the instruction system or not
-    public static string moveControlChoice = "Touch";    // [Default = "Touch"] how to control movement
+    public static string headControlChoice = "Airpod";
+    public static string measureSystem = "US";
+    public static bool useInstruction = false;
+    public static string moveControlChoice = "Touch";
     public static string languageChoice = "en";
-    // [Default = "en"] the default language code
 
-    /* A Dictionary records "speed Thresholds for detecting
-     * head nodding". The values are different when user
-     * selects different values for "headControlChoice" */
     static Dictionary<string, float> nodSpeedDict = new()
     { { "Airpod", 80f }, { "ARFace", 40f } };
 
-    /* Dynamically provide App speech rate for 
-     * different platforms. At the same speech rate
-     * number, the speaking speed is actually 
-     * different on different platforms. */
 #if UNITY_EDITOR
-    public static int appSpeechRate = 70;                // [Default = 70] The default speech rate set by our App on Unity Editor. We need this, otherwise when App starts, the speechRate will be set to 70, which is UAP's default value
+    public static int appSpeechRate = 70;
+#elif UNITY_IOS && !UNITY_EDITOR
+    public static int appSpeechRate = 60;
 #endif
 
-#if UNITY_IOS && !UNITY_EDITOR
-    public static int appSpeechRate = 60;                // [Default = 60] The default speech rate set by our App on iOS platform.
-#endif
-
-    /* Variable shows whether the SettingMenu scene has been activated at least once or not. 
-     * If it has been activated at least once ===> TRUE. Otherwise ===> FALSE 
-     * It will be used in "HeadRotateSetting.cs" script to print the source of "headControlChoice" ===> its value is "Default" or "User choice"
-     */
     static public bool beenActivated = false;
 
-    /// <summary>
-    /// Function called when the Setting Menu starts.
-    /// Setting Menu starts every time when entering the setting menu scene from the main menu
-    /// </summary>
     private void Start()
     {
-        /* [Note]
-        /* When starting Setting Menu scene, the status of toggleGroup will be set to default.
-        /* Now the default is: "UseAirpod is checked" and "UseARFace is unchecked" */
-
-        /* Once SettingMenu is activated, update the "beenActivated" variable */
         beenActivated = true;
-
-        /* Initialize important variables */
         InitVariables();
-
-        //Subscribe to language change event
 
         if (multiLanguageManager != null)
         {
             multiLanguageManager.OnLanguageChanged += OnLanguageChanged;
 
-              // Load saved language
             string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
             multiLanguageManager.SwitchLanguage(savedLanguage);
 
-            TranslateMenuOptions(); // Translate menu options to the current language
+            TranslateMenuOptions();
         }
-        else 
+        else
         {
             Debug.LogError("MultiLanguageManager not found in the scene.");
         }
 
         if (!UAP_AccessibilityManager.IsEnabled())
         {
-            Debug.LogWarning("⚠️ UAP is not enabled. Enabling now...");     //Adding to test UAP features 
+            Debug.LogWarning("⚠️ UAP not enabled. Enabling now...");
             UAP_AccessibilityManager.EnableAccessibility(true);
         }
 
-
-
-        /* Load saved values */
         LoadSavedHeadControlChoice();
         LoadSavedSpeechRateChoice();
         LoadSavedMeasureSystemChoice();
         LoadSavedUseInstructionChoice();
-        LoadSaveMoveControlChoice();
+        LoadSavedMoveControlChoice();
         LoadSavedLanguageChoice();
 
-        /* Speak the welcome text */
-        // Fetch the welcome text dynamically based on the current language
-        string welcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!"); // Replace with the appropriate key for translation
+        // Speak welcome text
+        string welcomeText = "Welcome to the Settings Menu!";
         string lang = multiLanguageManager.CurrentLanguage;
         string apiKey = multiLanguageManager.GetTTSApiKey();
         TTSManager.Instance.Speak(welcomeText, lang, apiKey);
-        // Speak the translated welcome text
         Debug.Log(welcomeText);
     }
 
     private void TranslateMenuOptions()
-{
-    if (multiLanguageManager == null) return;
-
-    // Dictionary of menu options to translate
-    Dictionary<string, Text> menuTexts = new Dictionary<string, Text>
     {
-        { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
-        { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
-        { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
-        { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
-    };
+        if (multiLanguageManager == null) return;
 
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
+        Dictionary<string, Text> menuTexts = new()
+        {
+            { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
+            { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
+            { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
+        };
 
-    foreach (var menuItem in menuTexts)
-    {
-        StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, 
-            translatedText =>
+        string currentLanguage = multiLanguageManager.CurrentLanguage;
+
+        foreach (var menuItem in menuTexts)
+        {
+            StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, translatedText =>
             {
                 if (menuItem.Value != null)
                 {
                     menuItem.Value.text = translatedText;
-                    // Speak the translated text when focused/selected
                     if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
                     {
                         multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
                     }
                 }
             }));
+        }
     }
-}
-    // Handle language change event
+
     private void OnLanguageChanged(string newLanguage)
     {
         Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
@@ -151,68 +115,19 @@ public class SettingsMenu : MonoBehaviour
         }
 
         TranslateMenuOptions();
-        // Update the welcome text based on the new language
-        // Fetch the updated welcome text dynamically based on the new language
 
-        string updatedWelcomeText = multiLanguageManager.GetString("Welcome to the Settings Menu!");
+        string updatedWelcomeText = "Welcome to the Settings Menu!";
         multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
     }
 
-    // Add this method to handle menu option selection
-public void OnMenuOptionSelected(Text selectedText)
-{
-    if (multiLanguageManager != null)
+    public void OnMenuOptionSelected(Text selectedText)
     {
-        multiLanguageManager.TranslateAndSpeak(selectedText.text, multiLanguageManager.CurrentLanguage);
+        if (multiLanguageManager != null)
+        {
+            multiLanguageManager.TranslateAndSpeak(selectedText.text, multiLanguageManager.CurrentLanguage);
+        }
     }
-}
-    // Speak 
 
-    // Update UI elements or re-fetch translated strings if needed
-    //     VerbalManager_General verbalManager = GetComponent<VerbalManager_General>();
-        
-        
-    //     if (verbalManager != null)
-    //     {
-    //         verbalManager.Speak(updatedWelcomeText);
-    //     }
-    //     else
-    //     {
-    //         Debug.LogError("VerbalManager_General component not found.");
-    //     }
-    //     //List of labels to re-translate and speak
-    //     List<string> labelsToTranslateAndSpeak = new List<string>
-    //     {
-    //         "Head Rotation Mode",
-    //         "App Speech Rate",
-    //         "Measurement System",
-    //         "Use Instruction",
-    //         "Movement Mode",
-    //         "Language Mode",
-    //         "Welcome to the Settings Menu!"
-    //     };
-
-    //     foreach (string label in labelsToTranslateAndSpeak)
-    //     {
-    //         StartCoroutine(multiLanguageManager.TranslateText(label, newLanguage, translatedText =>
-    //         {
-    //             string fallback = string.IsNullOrEmpty(translatedText) ? label : translatedText;
-
-    //             if (TTSManager.Instance != null)
-    //             {
-    //                 TTSManager.Instance.Speak(fallback, newLanguage, multiLanguageManager.GetTTSApiKey());
-    //             }
-    //             else
-    //             {
-    //                 Debug.LogError("TTSManager is not initialized.");
-    //             }
-
-    //         }));
-    //     } 
-
-    // }   
-
-    //Unsubscribe from the event when the object is destroyed 
     private void OnDestroy()
     {
         if (multiLanguageManager != null)
@@ -221,22 +136,12 @@ public void OnMenuOptionSelected(Text selectedText)
             Debug.Log("Unsubscribed from OnLanguageChanged event.");
         }
     }
-    /// <summary>
-    /// Function enables immediately applying new speech rate when user updates the rate in settingsMenu scene
-    /// </summary>
+
     private void Update()
     {
-        /* Modify UAP's speech rate if the speech rate in SettingsMenu.cs is changed */
-
         // Speech rate adjustment for Google TTS is currently not dynamic. Skipped here.
-
-        //if (UAP_AccessibilityManager.GetSpeechRate() != appSpeechRate)
-        //    UAP_AccessibilityManager.SetSpeechRate(appSpeechRate);
     }
 
-    /// <summary>
-    /// Function initializes member variables of this class as preparation
-    /// </summary>
     void InitVariables()
     {
         headRotateModeDrop = GameObject.Find("Canvas/SettingsMenu/HeadRotateModeDropdown/Dropdown").GetComponent<Dropdown>();
@@ -246,7 +151,7 @@ public void OnMenuOptionSelected(Text selectedText)
         useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
         moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
         languageDropdown = GameObject.Find("Canvas/SettingsMenu/LanguageModeDropdown/Dropdown").GetComponent<Dropdown>();
-        multiLanguageManager = FindFirstObjectByType<MultiLanguageManager>();
+        multiLanguageManager = FindObjectOfType<MultiLanguageManager>();
 
         if (multiLanguageManager == null)
         {
@@ -254,12 +159,8 @@ public void OnMenuOptionSelected(Text selectedText)
         }
     }
 
-    /// <summary>
-    /// Function sets the saved "headControlChoice" value to the dropdown list
-    /// </summary>
     void LoadSavedHeadControlChoice()
     {
-        /* Assign the value */
         List<Dropdown.OptionData> options = headRotateModeDrop.options;
         for (int i = 0; i < options.Count; ++i)
         {
@@ -271,10 +172,7 @@ public void OnMenuOptionSelected(Text selectedText)
         }
     }
 
-    /// <summary>
-    /// Function sets the saved "moveControlChoice" value to the dropdown list
-    /// </summary>
-    void LoadSaveMoveControlChoice()
+    void LoadSavedMoveControlChoice()
     {
         moveControlChoice = PlayerPrefs.GetString("MoveControlMode", "Touch");
         List<Dropdown.OptionData> options = moveControlModeDrop.options;
@@ -288,24 +186,14 @@ public void OnMenuOptionSelected(Text selectedText)
         }
     }
 
-    /// <summary>
-    /// Function sets the saved "appSpeechRate" value to the slider on UI to reflect the previous user's choice
-    /// </summary>
     void LoadSavedSpeechRateChoice()
     {
-        /* Set the slider to the saved value */
         speechRateSlider.value = appSpeechRate;
-
-        /* Also set the text board to reflect the saved value */
         speechRateTextBoard.text = appSpeechRate.ToString();
     }
 
-    /// <summary>
-    /// Function sets the saved "MeasureSystem" value to the dropdown list
-    /// </summary>
     void LoadSavedMeasureSystemChoice()
     {
-        /* Assign the value */
         List<Dropdown.OptionData> options = measureSystemDrop.options;
         for (int i = 0; i < options.Count; ++i)
         {
@@ -317,17 +205,11 @@ public void OnMenuOptionSelected(Text selectedText)
         }
     }
 
-    /// <summary>
-    /// Function sets the saved "useInstruction" value to the toggle
-    /// </summary>
     void LoadSavedUseInstructionChoice()
     {
         useInstructionToggle.isOn = useInstruction;
     }
 
-    /// <summary>
-    /// Function sets the saved "languageChoice" value to the dropdown list
-    /// </summary>
     void LoadSavedLanguageChoice()
     {
         string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en-US");
@@ -355,25 +237,16 @@ public void OnMenuOptionSelected(Text selectedText)
         Debug.Log($"Language dropdown set to: {savedLanguageCode}");
     }
 
-    /// <summary>
-    /// Function brings user back to the MainMenu
-    /// </summary>
     public void MainMenu()
     {
         SceneManager.LoadScene("MainMenu");
     }
 
-    /// <summary>
-    /// Function brings user to the Advanced Settings Menu
-    /// </summary>
     public void AvancedSettingsMenu()
     {
         SceneManager.LoadScene("AdvancedSettingsMenu");
     }
 
-    /// <summary>
-    /// Function uses the value in the HeadRotateModeDropdown to set the "headControlChoice" value in this class
-    /// </summary>
     public void SetHeadControl()
     {
         int choiceIdx = headRotateModeDrop.value;
@@ -384,67 +257,44 @@ public void OnMenuOptionSelected(Text selectedText)
         if (!isSame)
             AdvancedSettingsMenu.nodSpeedThreshold = nodSpeedDict[headControlChoice];
 
-        Debug.Log($"User chooses to use {headControlChoice} to control head rotation!");
+        Debug.Log($"User chooses {headControlChoice} for head rotation.");
     }
 
-    /// <summary>
-    /// Function uses the value in the MoveControlModeDropdown to set the "moveControlChoice" value in this class
-    /// </summary>
     public void SetMoveControl()
     {
         int choiceIdx = moveControlModeDrop.value;
         moveControlChoice = moveControlModeDrop.options[choiceIdx].text;
         PlayerPrefs.SetString("MoveControlMode", moveControlChoice);
-
-        Debug.Log($"User chooses to use {moveControlChoice} to control Movement!");
+        Debug.Log($"User chooses {moveControlChoice} for movement control.");
     }
 
-    /// <summary>
-    /// Function uses the value on the SpeechRateSlider to set the "appSpeechRate" variable in this class 
-    /// </summary>
     public void SetSpeechRate()
     {
         appSpeechRate = (int)speechRateSlider.value;
         speechRateTextBoard.text = appSpeechRate.ToString();
-
-        Debug.Log($"User chooses to set App Speech Rate to {appSpeechRate}.");
+        Debug.Log($"App Speech Rate set to {appSpeechRate}.");
     }
 
-    /// <summary>
-    /// Function uses the value in the MeasureSystemDropdown to set the "measureSystem" value in this class
-    /// </summary>
     public void SetMeasureSystem()
     {
         int choiceIdx = measureSystemDrop.value;
         measureSystem = measureSystemDrop.options[choiceIdx].text;
-
-        Debug.Log($"User chooses to use '{measureSystem}' measurement system.");
+        Debug.Log($"Measurement system set to {measureSystem}.");
     }
 
-    /// <summary>
-    /// Function uses the value in the UseInstructionToggle to set the "useInstruction" variable in this class
-    /// </summary>
     public void SetUseInstruction()
     {
         useInstruction = useInstructionToggle.isOn;
     }
 
-    /// <summary>
-    /// Function plays a sample sentence after user changes the UAP speech rate
-    /// Will be called as a callback function under the "Accessible Slider"
-    /// </summary>
     public void PlaySampleSentence()
     {
-        string message = "Sample Sentence: To do shorelining in this app, you also need to constantly slide your cane from 'right to left' and 'left to right' to identify the change of sliding pattern.";
+        string message = "Sample Sentence: To do shorelining in this app, you must constantly slide your cane from 'right to left' and 'left to right' to identify changes.";
         string lang = multiLanguageManager.CurrentLanguage;
         string apiKey = multiLanguageManager.GetTTSApiKey();
         TTSManager.Instance.Speak(message, lang, apiKey);
-
     }
 
-    /// <summary>
-    /// Function uses the value in the LanguageDropdown to set the "languageChoice" value in this class
-    /// </summary>
     public void SetLanguage()
     {
         if (languageDropdown == null || multiLanguageManager == null)
@@ -456,7 +306,6 @@ public void OnMenuOptionSelected(Text selectedText)
         int selectedIndex = languageDropdown.value;
         string selectedLanguage = languageDropdown.options[selectedIndex].text;
 
-        // Map dropdown text to language codes
         string languageCode = selectedLanguage switch
         {
             "English" => "en-US",
@@ -469,15 +318,11 @@ public void OnMenuOptionSelected(Text selectedText)
 
         if (multiLanguageManager.CurrentLanguage != languageCode)
         {
-            
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
             multiLanguageManager.SwitchLanguage(languageCode);
-            Debug.Log($"Language changed to: {selectedLanguage} (Code: {languageCode})");
+            Debug.Log($"Language changed to {selectedLanguage} (Code: {languageCode})");
 
-            // Call TranslateAndSpeak to read out the new language
-            // multiLanguageManager.TranslateAndSpeak("Language changed to " + selectedLanguage, languageCode);
-            // Speak confirmation in the new language
             string confirmationText = "Language changed to " + selectedLanguage;
             multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
         }
@@ -485,9 +330,6 @@ public void OnMenuOptionSelected(Text selectedText)
 
     public void OnLanguageDropdownChanged(int index)
     {
-        string selectedLanguage = languageDropdown.options[index].text; // Get the selected language
-        PlayerPrefs.SetString("SelectedLanguage", selectedLanguage);    // Save the selected language
-        PlayerPrefs.Save();                                            // Persist the change
-        multiLanguageManager.SwitchLanguage(selectedLanguage);         // Update the language in MultiLanguageManager
+        SetLanguage(); // Safer to call SetLanguage() when dropdown changes
     }
 }

@@ -35,7 +35,6 @@ public class MultiLanguageManager : MonoBehaviour
 
     private VerbalManager_General verbalManager_General;
 
-
     private string instructions;
     private string instructions2;
 
@@ -49,18 +48,20 @@ public class MultiLanguageManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
-            return; // Very important to avoid running more code after destroying
+            return;
         }
 
-        #if UNITY_EDITOR
-            verbalManager_General = FindObjectOfType<VerbalManager>(); 
-        #else
-            verbalManager_General = FindAnyObjectByType<VerbalManager>();
-        #endif
+#if UNITY_EDITOR
+        verbalManager_General = UnityEngine.Object.FindFirstObjectByType<VerbalManager_General>();
+
+#else
+    verbalManager_General = FindAnyObjectByType<VerbalManager_General>();
+#endif
+
 
         if (verbalManager_General == null)
         {
-            Debug.LogError("VerbalManager type is missing. Ensure it is defined and referenced.");
+            Debug.LogError("❌ VerbalManager_General not found! Make sure it's in the scene.");
         }
 
         MultiLanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
@@ -80,7 +81,7 @@ public class MultiLanguageManager : MonoBehaviour
 
         if (verbalManager_General == null)
         {
-            Debug.LogError("verbalManager_General is null. Ensure it is properly initialized.");
+            Debug.LogError("❌ verbalManager_General is null. Can't speak the translated instructions.");
             return;
         }
 
@@ -115,12 +116,12 @@ public class MultiLanguageManager : MonoBehaviour
             }
             catch (Exception e)
             {
-                Debug.LogError("Failed to read api_config.json: " + e.Message);
+                Debug.LogError("❌ Failed to read api_config.json: " + e.Message);
             }
         }
         else
         {
-            Debug.LogError("api_config.json not found.");
+            Debug.LogError("❌ api_config.json not found.");
         }
     }
 
