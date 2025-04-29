@@ -272,7 +272,7 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
-    public void TranslateDropdown(Dropdown dropdown, List<string> keys, string targetLanguage)
+   public void TranslateDropdown(Dropdown dropdown, List<string> keys, string targetLanguage)
 {
     if (dropdown == null || keys == null || keys.Count == 0) return;
 
@@ -289,10 +289,52 @@ public class MultiLanguageManager : MonoBehaviour
             {
                 dropdown.ClearOptions();
                 dropdown.AddOptions(translatedOptions);
+
+                // Force the dropdown to refresh its display
+                dropdown.RefreshShownValue();
             }
         }));
     }
 }
+
+//     private void ClearAndTranslateDropdowns()
+// {
+//     if (multiLanguageManager == null) return;
+
+//     string currentLanguage = multiLanguageManager.CurrentLanguage;
+
+//     // Clear and translate Head Rotation Mode dropdown
+//     headRotateModeDrop.ClearOptions();
+//     multiLanguageManager.TranslateDropdown(
+//         headRotateModeDrop,
+//         new List<string> { "Airpod", "AR Face" },
+//         currentLanguage
+//     );
+
+//     // Clear and translate Measurement System dropdown
+//     measureSystemDrop.ClearOptions();
+//     multiLanguageManager.TranslateDropdown(
+//         measureSystemDrop,
+//         new List<string> { "US", "Metric" },
+//         currentLanguage
+//     );
+
+//     // Clear and translate Movement Mode dropdown
+//     moveControlModeDrop.ClearOptions();
+//     multiLanguageManager.TranslateDropdown(
+//         moveControlModeDrop,
+//         new List<string> { "Touch", "Auto" },
+//         currentLanguage
+//     );
+
+//     // Clear and translate Language dropdown
+//     languageDropdown.ClearOptions();
+//     multiLanguageManager.TranslateDropdown(
+//         languageDropdown,
+//         new List<string> { "English", "Spanish", "Chinese", "Turkish", "Russian" },
+//         currentLanguage
+//     );
+// }
 
     [Serializable]
     private class ApiConfig
