@@ -95,37 +95,50 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     private void LoadApiKey()
+{
+    Debug.Log("📜 LoadApiKey() called...");
+
+    string path = Path.Combine(Application.persistentDataPath, "api_config.json");
+
+    if (File.Exists(path))
     {
-        string path = Path.Combine(Application.persistentDataPath, "api_config.json");
+        Debug.Log($"📂 Found api_config.json at: {path}");
 
-        if (File.Exists(path))
+        try
         {
-            try
-            {
-                string json = File.ReadAllText(path);
-                var config = JsonConvert.DeserializeObject<ApiConfig>(json);
+            string json = File.ReadAllText(path);
+            var config = JsonConvert.DeserializeObject<ApiConfig>(json);
 
-                if (config != null)
+            if (config != null)
+            {
+                googleTranslateApiKey = config.googleTranslateApiKey;
+                googleTTSApiKey = config.googleTTSApiKey;
+
+                if (string.IsNullOrEmpty(googleTranslateApiKey) || string.IsNullOrEmpty(googleTTSApiKey))
                 {
-                    googleTranslateApiKey = config.googleTranslateApiKey;
-                    googleTTSApiKey = config.googleTTSApiKey;
-                    Debug.Log("✅ Google API keys loaded successfully.");
+                    Debug.LogError($"❌ api_config.json loaded but keys are empty! TranslateKey: '{googleTranslateApiKey}', TTSKey: '{googleTTSApiKey}'");
                 }
                 else
                 {
-                    Debug.LogError("❌ API config deserialization failed.");
+                    Debug.Log($"✅ API keys loaded successfully. Translate Key Length: {googleTranslateApiKey.Length}, TTS Key Length: {googleTTSApiKey.Length}");
                 }
             }
-            catch (Exception e)
+            else
             {
-                Debug.LogError("❌ Failed to read api_config.json: " + e.Message);
+                Debug.LogError("❌ api_config.json deserialized to null. Check file formatting.");
             }
         }
-        else
+        catch (Exception e)
         {
-            Debug.LogError("❌ api_config.json not found.");
+            Debug.LogError($"❌ Failed to read or parse api_config.json: {e.Message}");
         }
     }
+    else
+    {
+        Debug.LogError($"❌ api_config.json file not found at: {path}");
+    }
+}
+
 
     public string GetTTSApiKey()
     {
