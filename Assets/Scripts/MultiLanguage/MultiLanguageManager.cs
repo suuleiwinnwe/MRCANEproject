@@ -6,6 +6,7 @@ using System.Text;
 using Newtonsoft.Json;
 using UnityEngine.Networking;
 using System.Collections;
+using UnityEngine.UI;
 
 public class MultiLanguageManager : MonoBehaviour
 {
@@ -221,6 +222,38 @@ public class MultiLanguageManager : MonoBehaviour
             TTSManager.Instance.Speak(translatedText, targetLanguage, googleTTSApiKey);
         }));
     }
+
+    public void PopulateDropdownOptions(Dropdown dropdown, List<string> options, string targetLanguage, Action onComplete = null)
+{
+    if (dropdown == null || options == null || options.Count == 0)
+    {
+        Debug.LogError("❌ Dropdown or options list is null/empty. Cannot populate dropdown.");
+        return;
+    }
+
+    List<string> translatedOptions = new List<string>();
+
+    foreach (var option in options)
+    {
+        StartCoroutine(TranslateText(option, targetLanguage, translatedText =>
+        {
+            translatedOptions.Add(!string.IsNullOrEmpty(translatedText) ? translatedText : option);
+
+            // Once all translations are done, update the dropdown
+            if (translatedOptions.Count == options.Count)
+            {
+                dropdown.ClearOptions();
+                dropdown.AddOptions(translatedOptions);
+
+                // Force the dropdown to refresh its display
+                dropdown.RefreshShownValue();
+
+                // Invoke the completion callback if provided
+                onComplete?.Invoke();
+            }
+        }));
+    }
+}
 
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
     {
