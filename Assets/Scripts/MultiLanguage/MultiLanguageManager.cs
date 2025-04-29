@@ -51,6 +51,8 @@ public class MultiLanguageManager : MonoBehaviour
             return;
         }
 
+        LoadApiKey(); // Load API keys from the JSON file, very important DO NOT REMOVE IT
+
 #if UNITY_EDITOR
         verbalManager_General = UnityEngine.Object.FindFirstObjectByType<VerbalManager_General>();
 
