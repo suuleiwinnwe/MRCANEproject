@@ -272,6 +272,17 @@ public class MultiLanguageManager : MonoBehaviour
         }
     }
 
+public string GetString(string key)
+{
+    if (Translations != null && Translations.ContainsKey(key))
+    {
+        return Translations[key];
+    }
+
+    Debug.LogWarning($"⚠️ Translation for key '{key}' not found. Using fallback.");
+    return key; // Fallback to the original key if no translation is found
+}
+
     public void TranslateUIElement(Text uiText, string key)
 {
     if (uiText == null || string.IsNullOrEmpty(key)) return;
