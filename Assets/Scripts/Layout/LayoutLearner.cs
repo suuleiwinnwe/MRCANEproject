@@ -43,25 +43,14 @@ public class LayoutLearner : MonoBehaviour
 
     private void Start()
     {
-        mainMenu = "MainMenu";
-        verbalManager_General = GameObject.Find("SoundBall").GetComponent<VerbalManager_General>();
-        vibrationManagerFb = GameObject.Find("SoundBall").GetComponent<VibrationManager_Feedback>();
+        string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+        MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
 
-        try
+        StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
         {
-            verbalManager_General.StopSpeak();
-
-            // Call the translation 
-            StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, MultiLanguageManager.Instance.CurrentLanguage, translated =>
-            {
-                instructions2 = translated;
-                verbalManager_General.Speak(instructions2); //  Speak the translated text
-            }));
-        }
-        catch (InvalidOperationException e)
-        {
-            Debug.Log("Error exists when opening the Menu: " + e);
-        }
+            instructions2 = translated;
+            verbalManager_General.Speak(instructions2); // Speak the translated text
+        }));
     }
 
 
@@ -113,17 +102,16 @@ public class LayoutLearner : MonoBehaviour
                     string name = selectedObject.transform.parent.name;
                     if (!ignoreLst.Contains(name))
                     {
-                    objName = name;
+                        objName = name;
 
-                    // NEW : Translate object name before speaking it
+                        // NEW : Translate object name before speaking it
+                        StartCoroutine(MultiLanguageManager.Instance.TranslateText(name, MultiLanguageManager.Instance.CurrentLanguage, translated =>
+                        {
+                            string fallback = string.IsNullOrEmpty(translated) ? name : translated;
+                            SpeakFeedbackVerbal(fallback);
+                        }));
 
-                    StartCoroutine(MultiLanguageManager.Instance.TranslateText(name, MultiLanguageManager.Instance.CurrentLanguage, translated =>
-                    {
-                    string fallback = string.IsNullOrEmpty(translated) ? name : translated;
-                    SpeakFeedbackVerbal(fallback);
-                    }));
-
-                    MMVibrationManager.ContinuousHaptic(1f, 1f, 0.1f, HapticTypes.Failure, this, true);
+                        MMVibrationManager.ContinuousHaptic(1f, 1f, 0.1f, HapticTypes.Failure, this, true);
                     }
 
                     Renderer objectRenderer = selectedObject.GetComponent<Renderer>();
