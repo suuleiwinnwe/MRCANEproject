@@ -102,7 +102,7 @@ public class MultiLanguageManager : MonoBehaviour
 
     if (File.Exists(path))
     {
-        Debug.Log($"📂 Found api_config.json at: {path}");
+        Debug.Log($"📂 Found api_config.json at persistentDataPath: {path}");
 
         try
         {
@@ -116,28 +116,66 @@ public class MultiLanguageManager : MonoBehaviour
 
                 if (string.IsNullOrEmpty(googleTranslateApiKey) || string.IsNullOrEmpty(googleTTSApiKey))
                 {
-                    Debug.LogError($"❌ api_config.json loaded but keys are empty! TranslateKey: '{googleTranslateApiKey}', TTSKey: '{googleTTSApiKey}'");
+                    Debug.LogError($"❌ PersistentData file loaded but keys are empty! TranslateKey: '{googleTranslateApiKey}', TTSKey: '{googleTTSApiKey}'");
                 }
                 else
                 {
-                    Debug.Log($"✅ API keys loaded successfully. Translate Key Length: {googleTranslateApiKey.Length}, TTS Key Length: {googleTTSApiKey.Length}");
+                    Debug.Log($"✅ API keys loaded successfully from persistentDataPath. Translate Key Length: {googleTranslateApiKey.Length}, TTS Key Length: {googleTTSApiKey.Length}");
                 }
             }
             else
             {
-                Debug.LogError("❌ api_config.json deserialized to null. Check file formatting.");
+                Debug.LogError("❌ PersistentData api_config.json deserialized to null. Check file formatting.");
             }
         }
         catch (Exception e)
         {
-            Debug.LogError($"❌ Failed to read or parse api_config.json: {e.Message}");
+            Debug.LogError($"❌ Failed to read or parse persistentDataPath api_config.json: {e.Message}");
         }
     }
     else
     {
-        Debug.LogError($"❌ api_config.json file not found at: {path}");
+        Debug.LogWarning("⚠️ api_config.json not found in persistentDataPath. Attempting to load from Resources folder...");
+
+        TextAsset apiFile = Resources.Load<TextAsset>("api_config");
+
+        if (apiFile != null)
+        {
+            try
+            {
+                var config = JsonConvert.DeserializeObject<ApiConfig>(apiFile.text);
+
+                if (config != null)
+                {
+                    googleTranslateApiKey = config.googleTranslateApiKey;
+                    googleTTSApiKey = config.googleTTSApiKey;
+
+                    if (string.IsNullOrEmpty(googleTranslateApiKey) || string.IsNullOrEmpty(googleTTSApiKey))
+                    {
+                        Debug.LogError($"❌ Resources file loaded but keys are empty! TranslateKey: '{googleTranslateApiKey}', TTSKey: '{googleTTSApiKey}'");
+                    }
+                    else
+                    {
+                        Debug.Log($"✅ API keys loaded successfully from Resources. Translate Key Length: {googleTranslateApiKey.Length}, TTS Key Length: {googleTTSApiKey.Length}");
+                    }
+                }
+                else
+                {
+                    Debug.LogError("❌ Resources api_config.json deserialized to null. Check file formatting.");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"❌ Failed to parse api_config.json from Resources: {e.Message}");
+            }
+        }
+        else
+        {
+            Debug.LogError("❌ Could not find api_config.json in Resources folder either. Cannot load API keys!");
+        }
     }
 }
+
 
 
     public string GetTTSApiKey()
