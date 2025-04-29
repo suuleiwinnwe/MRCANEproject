@@ -482,4 +482,12 @@ public void OnMenuOptionSelected(Text selectedText)
             multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
         }
     }
+
+    public void OnLanguageDropdownChanged(int index)
+    {
+        string selectedLanguage = languageDropdown.options[index].text; // Get the selected language
+        PlayerPrefs.SetString("SelectedLanguage", selectedLanguage);    // Save the selected language
+        PlayerPrefs.Save();                                            // Persist the change
+        multiLanguageManager.SwitchLanguage(selectedLanguage);         // Update the language in MultiLanguageManager
+    }
 }
