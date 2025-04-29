@@ -45,7 +45,7 @@ public class SettingsMenu : MonoBehaviour
             multiLanguageManager.SwitchLanguage(savedLanguage);
 
             TranslateMenuOptions();
-            ClearAndTranslateDropdownOptions();
+            TranslateDropdownOptions();
         }
         else
         {
@@ -140,45 +140,6 @@ public class SettingsMenu : MonoBehaviour
     );
 }
 
-private void ClearAndTranslateDropdownOptions()
-{
-    if (multiLanguageManager == null) return;
-
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
-
-    // Clear and translate Head Rotation Mode dropdown
-    headRotateModeDrop.ClearOptions();
-    multiLanguageManager.TranslateDropdown(
-        headRotateModeDrop,
-        new List<string> { "Airpod", "AR Face" },
-        currentLanguage
-    );
-
-    // Clear and translate Measurement System dropdown
-    measureSystemDrop.ClearOptions();
-    multiLanguageManager.TranslateDropdown(
-        measureSystemDrop,
-        new List<string> { "US", "Metric" },
-        currentLanguage
-    );
-
-    // Clear and translate Movement Mode dropdown
-    moveControlModeDrop.ClearOptions();
-    multiLanguageManager.TranslateDropdown(
-        moveControlModeDrop,
-        new List<string> { "Touch", "Auto" },
-        currentLanguage
-    );
-
-    // Clear and translate Language dropdown
-    languageDropdown.ClearOptions();
-    multiLanguageManager.TranslateDropdown(
-        languageDropdown,
-        new List<string> { "English", "Spanish", "Chinese", "Turkish", "Russian" },
-        currentLanguage
-    );
-}
-
     private void OnLanguageChanged(string newLanguage)
 {
     Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
@@ -190,30 +151,10 @@ private void ClearAndTranslateDropdownOptions()
     }
 
     // Translate dropdown options
-    ClearAndTranslateDropdownOptions();
+    TranslateDropdownOptions();
 
     // Translate other menu options
     TranslateMenuOptions();
-
-    // Update dropdown to reflect the current language
-    string selectedLanguage = newLanguage switch
-    {
-        "en-US" => "English",
-        "es-ES" => "Spanish",
-        "cmn-CN" => "Chinese",
-        "tr-TR" => "Turkish",
-        "ru-RU" => "Russian",
-        _ => "English"
-    };
-
-    for (int i = 0; i < languageDropdown.options.Count; i++)
-    {
-        if (languageDropdown.options[i].text == selectedLanguage)
-        {
-            languageDropdown.value = i;
-            break;
-        }
-    }
 
     // Update and speak the welcome text
     string updatedWelcomeText = "Welcome to the Settings Menu!";
@@ -396,47 +337,37 @@ private void ClearAndTranslateDropdownOptions()
     }
 
     public void SetLanguage()
-{
-    if (languageDropdown == null || multiLanguageManager == null)
     {
-        Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
-        return;
-    }
-
-    int selectedIndex = languageDropdown.value;
-    string selectedLanguage = languageDropdown.options[selectedIndex].text;
-
-    string languageCode = selectedLanguage switch
-    {
-        "English" => "en-US",
-        "Spanish" => "es-ES",
-        "Chinese" => "cmn-CN",
-        "Turkish" => "tr-TR",
-        "Russian" => "ru-RU",
-        _ => "en-US"
-    };
-
-    if (multiLanguageManager.CurrentLanguage != languageCode)
-    {
-        PlayerPrefs.SetString("SelectedLanguage", languageCode);
-        PlayerPrefs.Save();
-        multiLanguageManager.SwitchLanguage(languageCode);
-        Debug.Log($"Language changed to {selectedLanguage} (Code: {languageCode})");
-
-        // Update dropdown to reflect the selected language
-        for (int i = 0; i < languageDropdown.options.Count; i++)
+        if (languageDropdown == null || multiLanguageManager == null)
         {
-            if (languageDropdown.options[i].text == selectedLanguage)
-            {
-                languageDropdown.value = i;
-                break;
-            }
+            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+            return;
         }
 
-        string confirmationText = "Language changed to " + selectedLanguage;
-        multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
+        int selectedIndex = languageDropdown.value;
+        string selectedLanguage = languageDropdown.options[selectedIndex].text;
+
+        string languageCode = selectedLanguage switch
+        {
+            "English" => "en-US",
+            "Spanish" => "es-ES",
+            "Chinese" => "cmn-CN",
+            "Turkish" => "tr-TR",
+            "Russian" => "ru-RU",
+            _ => "en-US"
+        };
+
+        if (multiLanguageManager.CurrentLanguage != languageCode)
+        {
+            PlayerPrefs.SetString("SelectedLanguage", languageCode);
+            PlayerPrefs.Save();
+            multiLanguageManager.SwitchLanguage(languageCode);
+            Debug.Log($"Language changed to {selectedLanguage} (Code: {languageCode})");
+
+            string confirmationText = "Language changed to " + selectedLanguage;
+            multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
+        }
     }
-}
 
     public void OnLanguageDropdownChanged(int index)
     {
