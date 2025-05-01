@@ -86,6 +86,16 @@ public class SettingsMenu : MonoBehaviour
             { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
         };
 
+        // 2. Define dropdown options for translation
+        Dictionary<Dropdown, string[]> dropdownTranslations = new()
+        {
+            { headRotateModeDrop, new[] { "Airpod", "ARFace" } },
+            { moveControlModeDrop, new[] { "Touch", "Swing" } },
+            { measureSystemDrop, new[] { "US", "Metric" } },
+            { languageDropdown, new[] { "English", "Spanish", "Chinese", "Turkish", "Russian" } }
+            
+        };
+
         string currentLanguage = multiLanguageManager.CurrentLanguage;
 
         foreach (var menuItem in menuTexts)
@@ -95,14 +105,72 @@ public class SettingsMenu : MonoBehaviour
                 if (menuItem.Value != null)
                 {
                     menuItem.Value.text = translatedText;
-                    if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
-                    {
-                        multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
-                    }
                 }
             }));
         }
+
+    // 4. Translate dropdown options
+    foreach (var dropdown in dropdownTranslations)
+    {
+        TranslateDropdownOptions(dropdown.Key, dropdown.Value);
     }
+    }
+
+    private void TranslateDropdownOptions(Dropdown dropdown, string[] options)
+{
+    if (dropdown == null || options == null) return;
+
+    string currentLanguage = multiLanguageManager.CurrentLanguage;
+    List<string> translatedOptions = new List<string>();
+    int currentValue = dropdown.value;
+
+    foreach (string option in options)
+    {
+        // Skip translation for specific terms that should remain unchanged
+        if (option == "Airpod" || option == "US" || option == "ARFace" ||
+            option == "English" || option == "Spanish" || option == "Chinese" || 
+            option == "Turkish" || option == "Russian")
+        {
+            translatedOptions.Add(option);
+            if (translatedOptions.Count == options.Length)
+            {
+                UpdateDropdownOptions(dropdown, translatedOptions, currentValue);
+            }
+            continue;
+        }
+
+
+        StartCoroutine(multiLanguageManager.TranslateText(option, currentLanguage, translatedText =>
+        {
+            
+            translatedOptions.Add(translatedText);
+            
+            // When all options are translated, update the dropdown
+            if (translatedOptions.Count == options.Length)
+            {
+                UpdateDropdownOptions(dropdown, translatedOptions, currentValue);
+            }
+        }));
+    }
+}
+
+private void UpdateDropdownOptions(Dropdown dropdown, List<string> options, int currentValue)
+{
+    dropdown.ClearOptions();
+    dropdown.AddOptions(options.ConvertAll(text => new Dropdown.OptionData(text)));
+    dropdown.value = currentValue;
+    dropdown.RefreshShownValue();
+}
+
+public void OnDropdownValueChanged(Dropdown dropdown)
+{
+    if (multiLanguageManager != null)
+    {
+        string selectedText = dropdown.options[dropdown.value].text;
+        string currentLanguage = multiLanguageManager.CurrentLanguage;
+        multiLanguageManager.TranslateAndSpeak(selectedText, currentLanguage);
+    }
+}
 
     private void OnLanguageChanged(string newLanguage)
     {
