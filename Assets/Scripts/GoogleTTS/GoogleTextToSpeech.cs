@@ -17,7 +17,10 @@ public static class GoogleTextToSpeech
         { "es-ES", "es-ES-Chirp3-HD-Aoede" }, // Spanish (Spain)
         { "cmn-CN", "cmn-CN-Chirp3-HD-Aoede" }, // Chinese (Mandarin)
         { "tr-TR", "tr-TR-Chirp3-HD-Aoede" }, // Turkish
-        { "ru-RU", "ru-RU-Chirp3-HD-Aoede" }  // Russian
+        { "ru-RU", "ru-RU-Chirp3-HD-Aoede" },  // Russian
+        { "fr-FR", "fr-FR-Chirp3-HD-Achernar" }, // French
+        { "bn-IN", "bn-IN-Chirp3-HD-Aoede" }, // Bengali
+        { "ar-XA", "ar-XA-Chirp3-HD-Achernar" } // Arabic
         // Add more languages as needed
     };
 

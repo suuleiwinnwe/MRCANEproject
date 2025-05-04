@@ -2872,6 +2872,12 @@ MonoBehaviour:
       m_Image: {fileID: 0}
     - m_Text: Russian
       m_Image: {fileID: 0}
+    - m_Text: French
+      m_Image: {fileID: 0}
+    - m_Text: Bengali
+      m_Image: {fileID: 0}
+    - m_Text: Arabic
+      m_Image: {fileID: 0}
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
