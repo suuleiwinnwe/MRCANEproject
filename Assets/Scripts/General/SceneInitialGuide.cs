@@ -92,39 +92,57 @@ public class SceneInitialGuide : MonoBehaviour
     /// 2. After translation, starts the instruction session with the translated text
     /// 3. Optionally speaks the translated instruction using TTSManager
     /// </summary>
-    IEnumerator TranslateAndStartInstruction()         //[NEW ADDITION] very important function, we will use this for translations in this scene
+    IEnumerator TranslateAndStartInstruction()
+{
+    // 🧠 Make sure MultiLanguageManager is initialized before use
+    var _ = MultiLanguageManager.Instance;
+    var __ = TTSManager.Instance;
+
+    // Get saved language and force-switch it using proper codes
+    string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+    
+    // 🛠 Normalize short codes manually (use full codes required for voice + translation)
+    if (savedLanguage == "en") savedLanguage = "en-US";
+    else if (savedLanguage == "es") savedLanguage = "es-ES";
+    else if (savedLanguage == "zh") savedLanguage = "cmn-CN";
+    else if (savedLanguage == "tr") savedLanguage = "tr-TR";
+    else if (savedLanguage == "ru") savedLanguage = "ru-RU";
+    else if (savedLanguage == "fr") savedLanguage = "fr-FR";
+    else if (savedLanguage == "bn" || savedLanguage == "bn-BD") savedLanguage = "bn-IN";
+    else if (savedLanguage == "ar") savedLanguage = "ar-XA";
+
+    // Apply language
+    MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
+
+    Debug.Log($"🌐 TranslateAndStartInstruction using language: {savedLanguage}");
+
+    bool translationCompleted = false;
+
+    // Translate the instruction
+    MultiLanguageManager.Instance.TranslateText(instructionText, savedLanguage, translated =>
     {
-        // Get saved language and apply it
-        string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
-        MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
+        translatedInstructionText = string.IsNullOrEmpty(translated) ? instructionText : translated;
+        translationCompleted = true;
+    });
 
-        bool translationCompleted = false;
+    // Wait for translation to complete
+    while (!translationCompleted)
+        yield return null;
 
-        // Request translation
-        MultiLanguageManager.Instance.TranslateText(instructionText, MultiLanguageManager.Instance.CurrentLanguage, translated =>
-        {
-            // If translation is empty, fallback to the original English text
-            translatedInstructionText = string.IsNullOrEmpty(translated) ? instructionText : translated;
-            translationCompleted = true;
-        });
+    // Start the translated instruction
+    instructionManager.StartInstructionSystem(translatedInstructionText, signForSplit);
 
-        // Wait until translation finishes
-        while (!translationCompleted)
-            yield return null;
-
-        /* Start the initial instruction session using the translated text */
-        instructionManager.StartInstructionSystem(translatedInstructionText, signForSplit);
-
-        /* Speak the translated instruction text (Optional) */
-        if (TTSManager.Instance != null)
-        {
-            TTSManager.Instance.Speak(translatedInstructionText, MultiLanguageManager.Instance.CurrentLanguage, MultiLanguageManager.Instance.GetTTSApiKey());
-        }
-        else
-        {
-            Debug.LogError("TTSManager.Instance is null. Ensure TTSManager is properly initialized.");
-        }
+    // Speak it using the corrected full language code
+    if (TTSManager.Instance != null)
+    {
+        TTSManager.Instance.Speak(translatedInstructionText, savedLanguage, MultiLanguageManager.Instance.GetTTSApiKey());
     }
+    else
+    {
+        Debug.LogError("TTSManager.Instance is null. Make sure TTSManager exists in the scene.");
+    }
+}
+
 
     /// <summary>
     /// Wait the instruction manager to end before starting the initial navigation session
