@@ -3,17 +3,28 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
+using System;
 
 public class SettingsMenu : MonoBehaviour
 {
-    Dropdown headRotateModeDrop;
-    Slider speechRateSlider;
-    Text speechRateTextBoard;
-    Dropdown measureSystemDrop;
-    Toggle useInstructionToggle;
-    Dropdown moveControlModeDrop;
-    Dropdown languageDropdown;
-    MultiLanguageManager multiLanguageManager;
+
+   
+    [Header("Text Components")]
+    [SerializeField] private TextMeshProUGUI backButtonText;
+    [SerializeField] private TextMeshProUGUI advancedSettingsText;
+    [SerializeField] private TextMeshProUGUI headRotateModeText;
+    [SerializeField] private TextMeshProUGUI speechRateText;
+    [SerializeField] private TextMeshProUGUI measureSystemText;
+    [SerializeField] private TextMeshProUGUI useInstructionText;
+    [SerializeField] private TextMeshProUGUI moveControlText;
+    [SerializeField] private TextMeshProUGUI languageText;
+
+  
+
+    private MultiLanguageManager multiLanguageManager;
+    private Dictionary<string, string> menuOptions;
+    private Dictionary<string, TextMeshProUGUI> buttonTextComponents;
 
     public static string headControlChoice = "Airpod";
     public static string measureSystem = "US";
@@ -32,10 +43,59 @@ public class SettingsMenu : MonoBehaviour
 
     static public bool beenActivated = false;
 
+    private void InitializeMenuOptions()
+    {
+        menuOptions = new Dictionary<string, string>
+        {
+            {"back", "Back"},
+            {"advanced", "Advanced Settings"},
+            {"headRotate", "Head Rotation Mode"},
+            {"speechRate", "Speech Rate"},
+            {"measureSystem", "Measurement System"},
+            {"useInstruction", "Use Instructions"},
+            {"moveControl", "Movement Control"},
+            {"language", "Language"}
+        };
+    }
+
+     private void CacheButtonReferences()
+    {
+        buttonTextComponents = new Dictionary<string, TextMeshProUGUI>
+        {
+            {"back", backButtonText},
+            {"advanced", advancedSettingsText},
+            {"headRotate", headRotateModeText},
+            {"speechRate", speechRateText},
+            {"measureSystem", measureSystemText},
+            {"useInstruction", useInstructionText},
+            {"moveControl", moveControlText},
+            {"language", languageText}
+        };
+
+        // Validate all components are properly assigned
+        foreach (var component in buttonTextComponents)
+        {
+            if (component.Value == null)
+            {
+                Debug.LogError($"⚠️ Text component not assigned for {component.Key}");
+            }
+        }
+    }
+
     private void Start()
     {
         beenActivated = true;
         InitVariables();
+        
+         if (multiLanguageManager == null)
+    {
+        multiLanguageManager = MultiLanguageManager.Instance;
+        if (multiLanguageManager == null)
+        {
+            Debug.LogError("❌ Failed to get MultiLanguageManager instance");
+            return;
+        }
+    }
 
         if (multiLanguageManager != null)
         {
@@ -72,44 +132,51 @@ public class SettingsMenu : MonoBehaviour
         Debug.Log(welcomeText);
     }
 
-    private void TranslateMenuOptions()
+     private void TranslateMenuOptions()
     {
         if (multiLanguageManager == null) return;
 
-        Dictionary<string, Text> menuTexts = new()
+        foreach (var option in menuOptions)
         {
-            { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
-            { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
-            { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
-            { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
-            { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
-            { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
-        };
-
-        string currentLanguage = multiLanguageManager.CurrentLanguage;
-
-        foreach (var menuItem in menuTexts)
-        {
-            StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, translatedText =>
+            if (!buttonTextComponents.ContainsKey(option.Key))
             {
-                if (menuItem.Value != null)
+                Debug.LogError($"⚠️ No text component found for menu option: {option.Key}");
+                continue;
+            }
+
+            StartCoroutine(multiLanguageManager.TranslateText(option.Value, multiLanguageManager.CurrentLanguage, 
+                translatedText =>
+            {
+                if (buttonTextComponents[option.Key] != null)
                 {
-                    menuItem.Value.text = translatedText;
-                    if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
-                    {
-                        multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
-                    }
+                    buttonTextComponents[option.Key].text = translatedText;
+                    Debug.Log($"🔤 Translated '{option.Value}' to '{translatedText}'");
                 }
             }));
         }
 
-         // Translate dropdown options
-         TranslateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "AR Face" });
-         TranslateDropdownOptions(measureSystemDrop, new[] { "US", "Metric" });
-         TranslateDropdownOptions(moveControlModeDrop, new[] { "Touch", "Swing" });
+        // Update dropdown options
+        UpdateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "ARFace" });
+        UpdateDropdownOptions(measureSystemDrop, new[] { "US", "Metric" });
+        UpdateDropdownOptions(moveControlModeDrop, new[] { "Touch", "Voice" });
+        UpdateDropdownOptions(languageDropdown, new[] { "English", "Spanish", "Chinese", "Turkish", "Russian", "French", "Bengali", "Arabic" });
     }
 
+     private void UpdateDropdownOptions(TMP_Dropdown dropdown, string[] options)
+    {
+        if (dropdown == null) return;
 
+        dropdown.ClearOptions();
+        foreach (string option in options)
+        {
+            StartCoroutine(multiLanguageManager.TranslateText(option, multiLanguageManager.CurrentLanguage, 
+                translatedText =>
+            {
+                dropdown.options.Add(new TMP_Dropdown.OptionData(translatedText));
+                dropdown.RefreshShownValue();
+            }));
+        }
+    }
 
     private void TranslateDropdownOptions(Dropdown dropdown, string[] options)
 {
@@ -148,13 +215,13 @@ public class SettingsMenu : MonoBehaviour
         multiLanguageManager.TranslateAndSpeak(updatedWelcomeText, newLanguage);
     }
 
-    public void OnMenuOptionSelected(Text selectedText)
+    public void OnMenuOptionSelected(TextMeshProUGUI selectedText)
+{
+    if (multiLanguageManager != null)
     {
-        if (multiLanguageManager != null)
-        {
-            multiLanguageManager.TranslateAndSpeak(selectedText.text, multiLanguageManager.CurrentLanguage);
-        }
+        multiLanguageManager.TranslateAndSpeak(selectedText.text, multiLanguageManager.CurrentLanguage);
     }
+}
 
     private void OnDestroy()
     {
@@ -170,103 +237,100 @@ public class SettingsMenu : MonoBehaviour
         // Speech rate adjustment for Google TTS is currently not dynamic. Skipped here.
     }
 
-    void InitVariables()
-    {
-        headRotateModeDrop = GameObject.Find("Canvas/SettingsMenu/HeadRotateModeDropdown/Dropdown").GetComponent<Dropdown>();
-        speechRateSlider = GameObject.Find("Canvas/SettingsMenu/SpeechRateSlider/Slider").GetComponent<Slider>();
-        speechRateTextBoard = GameObject.Find("Canvas/SettingsMenu/SpeechRateSlider/Board").GetComponent<Text>();
-        measureSystemDrop = GameObject.Find("Canvas/SettingsMenu/MeasureSystemDropdown/Dropdown").GetComponent<Dropdown>();
-        useInstructionToggle = GameObject.Find("Canvas/SettingsMenu/UseInstructionToggle/Toggle").GetComponent<Toggle>();
-        moveControlModeDrop = GameObject.Find("Canvas/SettingsMenu/MovementMode/Dropdown").GetComponent<Dropdown>();
-        languageDropdown = GameObject.Find("Canvas/SettingsMenu/LanguageModeDropdown/Dropdown").GetComponent<Dropdown>();
-        multiLanguageManager = Object.FindFirstObjectByType<MultiLanguageManager>();
+   void InitVariables()
+{
+    multiLanguageManager = UnityEngine.Object.FindFirstObjectByType<MultiLanguageManager>();
 
-        if (multiLanguageManager == null)
-        {
-            Debug.LogError("MultiLanguageManager not found in the scene.");
-        }
+    if (multiLanguageManager == null)
+    {
+        Debug.LogError("MultiLanguageManager not found in the scene.");
     }
+
+    // Initialize the menu options and cache references
+    InitializeMenuOptions();
+    CacheButtonReferences();
+}
 
     void LoadSavedHeadControlChoice()
+{
+    List<TMP_Dropdown.OptionData> options = headRotateModeDrop.options;
+    for (int i = 0; i < options.Count; ++i)
     {
-        List<Dropdown.OptionData> options = headRotateModeDrop.options;
-        for (int i = 0; i < options.Count; ++i)
+        if (options[i].text == headControlChoice)
         {
-            if (options[i].text == headControlChoice)
-            {
-                headRotateModeDrop.value = i;
-                break;
-            }
+            headRotateModeDrop.value = i;
+            break;
         }
     }
+}
 
     void LoadSavedMoveControlChoice()
+{
+    moveControlChoice = PlayerPrefs.GetString("MoveControlMode", "Touch");
+    List<TMP_Dropdown.OptionData> options = moveControlModeDrop.options;
+    for (int i = 0; i < options.Count; ++i)
     {
-        moveControlChoice = PlayerPrefs.GetString("MoveControlMode", "Touch");
-        List<Dropdown.OptionData> options = moveControlModeDrop.options;
-        for (int i = 0; i < options.Count; ++i)
+        if (options[i].text == moveControlChoice)
         {
-            if (options[i].text == moveControlChoice)
-            {
-                moveControlModeDrop.value = i;
-                break;
-            }
+            moveControlModeDrop.value = i;
+            break;
         }
     }
-
+}
     void LoadSavedSpeechRateChoice()
-    {
-        speechRateSlider.value = appSpeechRate;
-        speechRateTextBoard.text = appSpeechRate.ToString();
-    }
+{
+    speechRateSlider.value = appSpeechRate;
+    speechRateTextBoard.text = appSpeechRate.ToString();
+}
 
     void LoadSavedMeasureSystemChoice()
+{
+    List<TMP_Dropdown.OptionData> options = measureSystemDrop.options;
+    for (int i = 0; i < options.Count; ++i)
     {
-        List<Dropdown.OptionData> options = measureSystemDrop.options;
-        for (int i = 0; i < options.Count; ++i)
+        if (options[i].text == measureSystem)
         {
-            if (options[i].text == measureSystem)
-            {
-                measureSystemDrop.value = i;
-                break;
-            }
+            measureSystemDrop.value = i;
+            break;
         }
     }
+}
 
     void LoadSavedUseInstructionChoice()
-    {
-        useInstructionToggle.isOn = useInstruction;
-    }
+{
+    useInstructionToggle.isOn = useInstruction;
+}
 
     void LoadSavedLanguageChoice()
+{
+    string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+    List<TMP_Dropdown.OptionData> options = languageDropdown.options;
+    
+    for (int i = 0; i < options.Count; i++)
     {
-        string savedLanguageCode = PlayerPrefs.GetString("SelectedLanguage", "en-US");
-
-        for (int i = 0; i < languageDropdown.options.Count; i++)
+        string languageCode = options[i].text switch
         {
-            string languageCode = languageDropdown.options[i].text switch
-            {
-                "English" => "en-US",
-                "Spanish" => "es-ES",
-                "Chinese" => "cmn-CN",
-                "Turkish" => "tr-TR",
-                "Russian" => "ru-RU",
-                "French" => "fr-FR",
-                "Bengali" => "bn-IN", 
-                "Arabic" => "ar-XA",
-                _ => "en-US"
-            };
+            "English" => "en-US",
+            "Spanish" => "es-ES",
+            "Chinese" => "cmn-CN",
+            "Turkish" => "tr-TR",
+            "Russian" => "ru-RU",
+            "French" => "fr-FR",
+            "Bengali" => "bn-IN", 
+            "Arabic" => "ar-XA",
+            _ => "en-US"
+        };
 
-            if (languageCode == savedLanguageCode)
-            {
-                languageDropdown.value = i;
-                break;
-            }
+        if (languageCode == savedLanguageCode)
+        {
+            languageDropdown.value = i;
+            break;
         }
-
-        multiLanguageManager.SwitchLanguage(savedLanguageCode);
-        Debug.Log($"Language dropdown set to: {savedLanguageCode}");
     }
+
+    multiLanguageManager.SwitchLanguage(savedLanguageCode);
+    Debug.Log($"Language dropdown set to: {savedLanguageCode}");
+}
 
     public void MainMenu()
     {
@@ -326,17 +390,36 @@ public class SettingsMenu : MonoBehaviour
         TTSManager.Instance.Speak(message, lang, apiKey);
     }
 
-    public void SetLanguage()
+
+public void SetLanguage()
+{
+    if (languageDropdown == null)
     {
-        if (languageDropdown == null || multiLanguageManager == null)
+        Debug.LogError("❌ Language dropdown is not assigned. Check Inspector references.");
+        return;
+    }
+
+    if (multiLanguageManager == null)
+    {
+        multiLanguageManager = MultiLanguageManager.Instance;
+        if (multiLanguageManager == null)
         {
-            Debug.LogError("Dropdown or MultiLanguageManager not initialized.");
+            Debug.LogError("❌ Could not find MultiLanguageManager instance.");
+            return;
+        }
+    }
+
+    try
+    {
+        int selectedIndex = languageDropdown.value;
+        if (selectedIndex < 0 || selectedIndex >= languageDropdown.options.Count)
+        {
+            Debug.LogError($"❌ Invalid dropdown index: {selectedIndex}");
             return;
         }
 
-        int selectedIndex = languageDropdown.value;
         string selectedLanguage = languageDropdown.options[selectedIndex].text;
-
+        
         string languageCode = selectedLanguage switch
         {
             "English" => "en-US",
@@ -355,12 +438,17 @@ public class SettingsMenu : MonoBehaviour
             PlayerPrefs.SetString("SelectedLanguage", languageCode);
             PlayerPrefs.Save();
             multiLanguageManager.SwitchLanguage(languageCode);
-            Debug.Log($"Language changed to {selectedLanguage} (Code: {languageCode})");
+            Debug.Log($"✅ Language changed to {selectedLanguage} (Code: {languageCode})");
 
-            string confirmationText = "Language changed to " + selectedLanguage;
+            string confirmationText = $"Language changed to {selectedLanguage}";
             multiLanguageManager.TranslateAndSpeak(confirmationText, languageCode);
         }
     }
+    catch (Exception ex)
+    {
+        Debug.LogError($"❌ Error in SetLanguage: {ex.Message}\n{ex.StackTrace}");
+    }
+}
 
     public void OnLanguageDropdownChanged(int index)
     {
