@@ -58,9 +58,12 @@ namespace MRCane.MultiLanguage {
         verbalManager_General = UnityEngine.Object.FindFirstObjectByType<VerbalManager_General>();
 
 #else
-    verbalManager_General = FindAnyObjectByType<VerbalManager_General>();
+        verbalManager_General = FindObjectOfType<VerbalManager_General>();
+        if (verbalManager_General == null)
+        {
+            Debug.LogError("❌ verbalManager_General is null. Ensure it exists in the scene.");
+        }
 #endif
-
 
         if (verbalManager_General == null)
         {
