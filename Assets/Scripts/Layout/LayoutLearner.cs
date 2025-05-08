@@ -25,6 +25,7 @@ public class LayoutLearner : MonoBehaviour
 
     private void Start()
     {
+        mainMenu = "MainMenu"; // Initialize the main menu scene name
         string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
         MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
 
