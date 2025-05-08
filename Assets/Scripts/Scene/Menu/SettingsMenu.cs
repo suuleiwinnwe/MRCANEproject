@@ -102,36 +102,8 @@ public class SettingsMenu : MonoBehaviour
                 }
             }));
         }
-
-         // Translate dropdown options
-         TranslateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "AR Face" });
-         TranslateDropdownOptions(measureSystemDrop, new[] { "US", "Metric" });
-         TranslateDropdownOptions(moveControlModeDrop, new[] { "Touch", "Swing" });
     }
 
-
-
-    private void TranslateDropdownOptions(Dropdown dropdown, string[] options)
-{
-    if (dropdown == null) return;
-
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
-    
-    for (int i = 0; i < options.Length; i++)
-    {
-        string optionText = options[i];
-        int optionIndex = i; // Capture the index for the callback
-
-        StartCoroutine(multiLanguageManager.TranslateText(optionText, currentLanguage, translatedText =>
-        {
-            if (optionIndex < dropdown.options.Count)
-            {
-                dropdown.options[optionIndex].text = translatedText;
-                dropdown.RefreshShownValue(); // Update the displayed value
-            }
-        }));
-    }
-}
     private void OnLanguageChanged(string newLanguage)
     {
         Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
