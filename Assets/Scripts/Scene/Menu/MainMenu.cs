@@ -157,7 +157,8 @@ public class MainMenu : MonoBehaviour
     }
 
     // Scene navigation methods
-    public void PlayTutorials() => LoadSceneWithAnnouncement("tutorials", "TutorialScene");
+    public void PlayTutorials() => LoadSceneWithAnnouncement("tutorials", "TutorialMenuScene");
+
     public void PlayLayoutLearning() => LoadSceneWithAnnouncement("layout", "LayoutLearning");
     public void PlayTouchMethod() => LoadSceneWithAnnouncement("touch", "TouchMethod");
     public void PlaySwingMethod() => LoadSceneWithAnnouncement("swing", "SwingMethod");
