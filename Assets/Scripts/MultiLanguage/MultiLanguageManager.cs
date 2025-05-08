@@ -7,7 +7,8 @@ using Newtonsoft.Json;
 using UnityEngine.Networking;
 using System.Collections;
 
-public class MultiLanguageManager : MonoBehaviour
+namespace MRCane.MultiLanguage {
+    public class MultiLanguageManager : MonoBehaviour
 {
     private static MultiLanguageManager _instance;
 
@@ -234,53 +235,68 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
+{
+    if (string.IsNullOrEmpty(inputText) || string.IsNullOrEmpty(googleTranslateApiKey))
     {
-        if (string.IsNullOrEmpty(googleTranslateApiKey))
-        {
-            Debug.LogError("❌ Google Translate API key is missing. Cannot perform translation.");
-            onTranslationComplete?.Invoke(inputText);
-            yield break;
-        }
+        Debug.LogError("❌ Missing required parameters for translation");
+        onTranslationComplete?.Invoke(inputText);
+        yield break;
+    }
 
-        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
-
+    string parsedLanguage = targetLanguage.Split('-')[0].ToLower();
+    string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
+    
+    UnityWebRequest request = null;
+    
+    try
+    {
         Dictionary<string, string> requestData = new Dictionary<string, string>
         {
             { "q", inputText },
-            { "target", targetLanguage },
+            { "target", parsedLanguage },
             { "format", "text" }
         };
 
         string jsonData = JsonConvert.SerializeObject(requestData);
-
-        UnityWebRequest request = new UnityWebRequest(url, "POST");
+        request = new UnityWebRequest(url, "POST");
         byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
         request.uploadHandler = new UploadHandlerRaw(bodyRaw);
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Content-Type", "application/json");
+    }
+    catch (Exception ex)
+    {
+        Debug.LogError($"❌ Failed to prepare translation request: {ex.Message}");
+        onTranslationComplete?.Invoke(inputText);
+        yield break;
+    }
 
-        yield return request.SendWebRequest();
+    yield return request.SendWebRequest();
 
+    try
+    {
         if (request.result == UnityWebRequest.Result.Success)
         {
             var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
             if (response?.data?.translations != null && response.data.translations.Count > 0)
             {
-                string translatedText = response.data.translations[0].translatedText;
-                onTranslationComplete?.Invoke(translatedText);
-            }
-            else
-            {
-                Debug.LogError("❌ Translation API response is invalid or empty.");
-                onTranslationComplete?.Invoke(inputText);
+                onTranslationComplete?.Invoke(response.data.translations[0].translatedText);
+                yield break;
             }
         }
-        else
-        {
-            Debug.LogError($"❌ Translation API call failed: {request.error}");
-            onTranslationComplete?.Invoke(inputText);
-        }
+        Debug.LogError($"❌ Translation failed: {request.error}\nResponse: {request.downloadHandler?.text}");
     }
+    catch (Exception ex)
+    {
+        Debug.LogError($"❌ Failed to process translation response: {ex.Message}");
+    }
+    finally
+    {
+        request?.Dispose();
+    }
+    
+    onTranslationComplete?.Invoke(inputText);
+}
 
     [Serializable]
     private class ApiConfig
@@ -306,4 +322,6 @@ public class MultiLanguageManager : MonoBehaviour
     {
         public TranslationData data;
     }
+}
+
 }

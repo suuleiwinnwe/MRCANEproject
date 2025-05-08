@@ -4238,6 +4238,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0a6078af38284623bc854129debcba4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  headRotationLabel: {fileID: 1209355000}
+  speechRateLabel: {fileID: 1815312112}
+  measureSystemLabel: {fileID: 608493825}
+  useInstructionLabel: {fileID: 264912603}
+  movementModeLabel: {fileID: 642867406}
+  languageModeLabel: {fileID: 711493502}
+  backButtonText: {fileID: 317876755}
+  advancedSettingsText: {fileID: 637764600}
 --- !u!114 &876359785
 MonoBehaviour:
   m_ObjectHideFlags: 0

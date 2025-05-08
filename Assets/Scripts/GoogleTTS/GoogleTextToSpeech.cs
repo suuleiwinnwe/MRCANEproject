@@ -6,6 +6,8 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 
+namespace MRCane.TTS
+{
 public static class GoogleTextToSpeech
 {
     private const string TTS_API_URL = "https://texttospeech.googleapis.com/v1/text:synthesize?key=";
@@ -131,4 +133,5 @@ public static class GoogleTextToSpeech
             onComplete?.Invoke(null);
         }
     }
+}
 }
