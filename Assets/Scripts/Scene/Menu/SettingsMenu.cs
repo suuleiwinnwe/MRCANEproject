@@ -3,24 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using TMPro;
-using System;
-using UAP;
-using UAP.Managers;
-
 
 public class SettingsMenu : MonoBehaviour
 {
-
-    [Header("UI Components")]
-    [SerializeField] private TextMeshProUGUI headRotationLabel;
-    [SerializeField] private TextMeshProUGUI speechRateLabel;
-    [SerializeField] private TextMeshProUGUI measureSystemLabel;
-    [SerializeField] private TextMeshProUGUI useInstructionLabel;
-    [SerializeField] private TextMeshProUGUI movementModeLabel;
-    [SerializeField] private TextMeshProUGUI languageModeLabel;
-    [SerializeField] private TextMeshProUGUI backButtonText;
-    [SerializeField] private TextMeshProUGUI advancedSettingsText;
     Dropdown headRotateModeDrop;
     Slider speechRateSlider;
     Text speechRateTextBoard;
@@ -85,71 +70,44 @@ public class SettingsMenu : MonoBehaviour
         string apiKey = multiLanguageManager.GetTTSApiKey();
         TTSManager.Instance.Speak(welcomeText, lang, apiKey);
         Debug.Log(welcomeText);
-
-        var backButton = GameObject.Find("Canvas/SettingsMenu/BackButton/Text (TMP)");
-        var advancedButton = GameObject.Find("Canvas/SettingsMenu/AdvancedSettingsButton/Text (TMP)");
-    
-        Debug.Log($"Back button found: {backButton != null}");
-        Debug.Log($"Advanced Settings button found: {advancedButton != null}");
     }
 
-private void TranslateMenuOptions()
-{
-    if (multiLanguageManager == null)
+    private void TranslateMenuOptions()
     {
-        Debug.LogError("MultiLanguageManager is null");
-        return;
-    }
+        if (multiLanguageManager == null) return;
 
-    // Verify all components are assigned
-    bool componentsValid = true;
-    if (headRotationLabel == null) { Debug.LogError("Head Rotation Label not assigned"); componentsValid = false; }
-    if (speechRateLabel == null) { Debug.LogError("Speech Rate Label not assigned"); componentsValid = false; }
-    if (measureSystemLabel == null) { Debug.LogError("Measure System Label not assigned"); componentsValid = false; }
-    if (useInstructionLabel == null) { Debug.LogError("Use Instruction Label not assigned"); componentsValid = false; }
-    if (movementModeLabel == null) { Debug.LogError("Movement Mode Label not assigned"); componentsValid = false; }
-    if (languageModeLabel == null) { Debug.LogError("Language Mode Label not assigned"); componentsValid = false; }
-    if (backButtonText == null) { Debug.LogError("Back Button Text not assigned"); componentsValid = false; }
-    if (advancedSettingsText == null) { Debug.LogError("Advanced Settings Text not assigned"); componentsValid = false; }
+        Dictionary<string, Text> menuTexts = new()
+        {
+            { "Head Rotation Mode", headRotateModeDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Speech Rate", speechRateSlider.transform.parent.GetComponentInChildren<Text>() },
+            { "Measurement System", measureSystemDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Use Instructions", useInstructionToggle.transform.parent.GetComponentInChildren<Text>() },
+            { "Movement Mode", moveControlModeDrop.transform.parent.GetComponentInChildren<Text>() },
+            { "Language", languageDropdown.transform.parent.GetComponentInChildren<Text>() }
+        };
 
-    if (!componentsValid) return;
+        string currentLanguage = multiLanguageManager.CurrentLanguage;
 
-    Dictionary<string, TextMeshProUGUI> menuTexts = new()
-    {
-        { "Head Rotation Mode:", headRotationLabel },
-        { "App Speech Rate:", speechRateLabel },
-        { "Measurement System:", measureSystemLabel },
-        { "Use Instruction:", useInstructionLabel },
-        { "Movement Mode:", movementModeLabel },
-        { "Language Mode:", languageModeLabel },
-        { "Back", backButtonText },
-        { "Advanced Settings", advancedSettingsText }
-    };
-
-    string currentLanguage = multiLanguageManager.CurrentLanguage;
-    Debug.Log($"Translating menu options to {currentLanguage}");
-
-    foreach (var menuItem in menuTexts)
-    {
-        StartCoroutine(multiLanguageManager.TranslateText(
-            menuItem.Key, 
-            currentLanguage, 
-            translatedText =>
+        foreach (var menuItem in menuTexts)
+        {
+            StartCoroutine(multiLanguageManager.TranslateText(menuItem.Key, currentLanguage, translatedText =>
             {
                 if (menuItem.Value != null)
                 {
                     menuItem.Value.text = translatedText;
-                    Debug.Log($"Translated '{menuItem.Key}' to '{translatedText}'");
+                    if (UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == menuItem.Value.gameObject)
+                    {
+                        multiLanguageManager.TranslateAndSpeak(translatedText, currentLanguage);
+                    }
                 }
             }));
-    }
+        }
 
-    // Handle dropdown translations
-    if (headRotateModeDrop != null) TranslateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "AR Face" });
-    if (measureSystemDrop != null) TranslateDropdownOptions(measureSystemDrop, new[] { "US", "Metric" });
-    if (moveControlModeDrop != null) TranslateDropdownOptions(moveControlModeDrop, new[] { "Touch", "Swing" });
-    if (languageDropdown != null) TranslateDropdownOptions(languageDropdown, new[] { "English", "Spanish", "Chinese" });
-}
+         // Translate dropdown options
+         TranslateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "AR Face" });
+         TranslateDropdownOptions(measureSystemDrop, new[] { "US", "Metric" });
+         TranslateDropdownOptions(moveControlModeDrop, new[] { "Touch", "Swing" });
+    }
 
 
 
@@ -361,39 +319,13 @@ private void TranslateMenuOptions()
     }
 
     public void PlaySampleSentence()
-{
-    if (UAP_AccessibilityManager.Instance == null || !UAP_AccessibilityManager.IsEnabled())
-    {
-        Debug.LogError("UAP_AccessibilityManager is not initialized or enabled");
-        return;
-    }
-
-    if (multiLanguageManager == null)
-    {
-        Debug.LogError("MultiLanguageManager is null");
-        return;
-    }
-
-    try
     {
         string message = "Sample Sentence: To do shorelining in this app, you must constantly slide your cane from 'right to left' and 'left to right' to identify changes.";
         string lang = multiLanguageManager.CurrentLanguage;
         string apiKey = multiLanguageManager.GetTTSApiKey();
-
-        if (string.IsNullOrEmpty(apiKey))
-        {
-            Debug.LogError("TTS API key is missing");
-            return;
-        }
-
         TTSManager.Instance.Speak(message, lang, apiKey);
-        Debug.Log($"Playing sample sentence in {lang}");
     }
-    catch (Exception ex)
-    {
-        Debug.LogError($"Error playing sample sentence: {ex.Message}");
-    }
-}
+
     public void SetLanguage()
     {
         if (languageDropdown == null || multiLanguageManager == null)
