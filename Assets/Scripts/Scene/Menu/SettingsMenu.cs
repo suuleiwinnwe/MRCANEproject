@@ -154,6 +154,7 @@ public class SettingsMenu : MonoBehaviour
                 }
             }));
         }
+<<<<<<< HEAD
 
         // Update dropdown options
         UpdateDropdownOptions(headRotateModeDrop, new[] { "Airpod", "ARFace" });
@@ -203,6 +204,10 @@ public class SettingsMenu : MonoBehaviour
     }
 
  parent of 1977939 (Merge branch 'Module-1-Ramses-Senanur-and-Daniil' of https://github.com/HongGith/MRCane into Module-1-Ramses-Senanur-and-Daniil)
+=======
+    }
+
+>>>>>>> parent of 1977939 (Merge branch 'Module-1-Ramses-Senanur-and-Daniil' of https://github.com/HongGith/MRCane into Module-1-Ramses-Senanur-and-Daniil)
     private void OnLanguageChanged(string newLanguage)
     {
         Debug.Log($"SettingsMenu: Language changed to {newLanguage}");
