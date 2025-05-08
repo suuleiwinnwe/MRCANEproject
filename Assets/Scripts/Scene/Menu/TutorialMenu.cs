@@ -2,21 +2,110 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class TutorialMenu : MonoBehaviour
 {
+
+    [SerializeField] private TextMeshProUGUI objectTutorialText;
+    [SerializeField] private TextMeshProUGUI navigationTutorialText;
+    [SerializeField] private TextMeshProUGUI waypointCircleText;
+    [SerializeField] private TextMeshProUGUI waypointWalkText;
+    [SerializeField] private TextMeshProUGUI shorelineSimpleText;
+    [SerializeField] private TextMeshProUGUI trickyScenarioText;
+    [SerializeField] private TextMeshProUGUI headNodText;
+    [SerializeField] private TextMeshProUGUI scavengerHuntShorelineText;
+    [SerializeField] private TextMeshProUGUI scavengerHuntTrainingText;
+    [SerializeField] private TextMeshProUGUI shorelineRockText;
+    [SerializeField] private TextMeshProUGUI shorelineQuizText;
+    [SerializeField] private TextMeshProUGUI gestureAndLaserText;
+    [SerializeField] private TextMeshProUGUI mainMenuText;
+
+    private Dictionary<string, string> menuOptions;
+    private Dictionary<string, TextMeshProUGUI> buttonTextComponents;
+
     public void Start()
     {
-        // call out which menu it is
+       InitializeMenuOptions();
+        CacheButtonReferences();
+
+        string savedLanguage = PlayerPrefs.GetString("SelectedLanguage", "en-US");
+        MultiLanguageManager.Instance.SwitchLanguage(savedLanguage);
+        
+        // Speak the welcome text
         string welcomeText = "Welcome to Tutorial Menu";
         GetComponent<VerbalManager_General>().Speak(welcomeText);
+
+        TranslateMenuOptions();
     }
 
 
     /// <summary>
     /// Function brings user to the interactive question tutorial scene to learn objects
     /// </summary>
-    public void ObjectTutorial()
+    
+     private void InitializeMenuOptions()
+    {
+        menuOptions = new Dictionary<string, string>
+        {
+            {"object", "Object Tutorial"},
+            {"navigation", "Navigation Tutorial"},
+            {"waypointCircle", "Waypoint Circle"},
+            {"waypointWalk", "Waypoint Walk"},
+            {"shorelineSimple", "Shoreline Simple"},
+            {"trickyScenario", "Tricky Scenario"},
+            {"headNod", "Head Nod Tutorial"},
+            {"scavengerHuntShoreline", "Scavenger Hunt Shoreline"},
+            {"scavengerHuntTraining", "Scavenger Hunt Training"},
+            {"shorelineRock", "Shoreline Rock"},
+            {"shorelineQuiz", "Shoreline Quiz"},
+            {"gestureAndLaser", "Gesture and Laser"},
+            {"mainMenu", "Main Menu"}
+        };
+    }
+
+    private void CacheButtonReferences()
+    {
+        buttonTextComponents = new Dictionary<string, TextMeshProUGUI>
+        {
+            {"object", objectTutorialText},
+            {"navigation", navigationTutorialText},
+            {"waypointCircle", waypointCircleText},
+            {"waypointWalk", waypointWalkText},
+            {"shorelineSimple", shorelineSimpleText},
+            {"trickyScenario", trickyScenarioText},
+            {"headNod", headNodText},
+            {"scavengerHuntShoreline", scavengerHuntShorelineText},
+            {"scavengerHuntTraining", scavengerHuntTrainingText},
+            {"shorelineRock", shorelineRockText},
+            {"shorelineQuiz", shorelineQuizText},
+            {"gestureAndLaser", gestureAndLaserText},
+            {"mainMenu", mainMenuText}
+        };
+    }
+
+    private void TranslateMenuOptions()
+    {
+        foreach (var option in menuOptions)
+        {
+            if (buttonTextComponents.TryGetValue(option.Key, out TextMeshProUGUI textComponent))
+            {
+                StartCoroutine(MultiLanguageManager.Instance.TranslateText(
+                    option.Value,
+                    MultiLanguageManager.Instance.CurrentLanguage,
+                    translatedText =>
+                    {
+                        if (textComponent != null)
+                        {
+                            textComponent.text = translatedText;
+                        }
+                    }));
+            }
+        }
+    }
+
+
+        public void ObjectTutorial()
     {
         SceneManager.LoadScene("TutorialPart1_InteractiveQuestionGame");
     }

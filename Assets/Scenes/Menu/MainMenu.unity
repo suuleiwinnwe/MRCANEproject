@@ -1276,9 +1276,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1234547961}
+      - m_Target: {fileID: 1234547963}
         m_TargetAssemblyTypeName: MainMenu, Assembly-CSharp
-        m_MethodName: 
+        m_MethodName: PlayTutorials
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
