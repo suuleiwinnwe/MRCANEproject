@@ -51,8 +51,6 @@ public class MultiLanguageManager : MonoBehaviour
             return;
         }
 
-        
-
         LoadApiKey(); // Load API keys from the JSON file, very important DO NOT REMOVE IT
 
 #if UNITY_EDITOR
@@ -80,48 +78,22 @@ public class MultiLanguageManager : MonoBehaviour
     }
 
     private void HandleLanguageChanged(string newLanguage)
-{
-    Debug.Log($"Language changed to {newLanguage} in LayoutLearner.");
-
-    if (verbalManager_General == null)
     {
-        Debug.LogError("❌ verbalManager_General is null. Can't speak the translated instructions.");
-        return;
-    }
+        Debug.Log($"Language changed to {newLanguage} in LayoutLearner.");
 
-    if (string.IsNullOrEmpty(instructions))
-    {
-        Debug.LogWarning("⚠️ Instructions text is empty, nothing to translate.");
-        return;
-    }
+        if (verbalManager_General == null)
+        {
+            Debug.LogError("❌ verbalManager_General is null. Can't speak the translated instructions.");
+            return;
+        }
 
-    // Enable UAP if not already enabled
-    if (!UAP_AccessibilityManager.IsEnabled())
-    {
-        Debug.Log("📢 Enabling UAP accessibility...");
-        UAP_AccessibilityManager.EnableAccessibility(true);
-    }
-
-    StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, newLanguage, translated =>
-    {
-        if (!string.IsNullOrEmpty(translated))
+        StartCoroutine(MultiLanguageManager.Instance.TranslateText(instructions, newLanguage, translated =>
         {
             instructions2 = translated;
-            try
-            {
-                verbalManager_General.Speak(instructions2);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"❌ Error speaking translated text: {ex.Message}");
-            }
-        }
-        else
-        {
-            Debug.LogError("❌ Translation returned empty result.");
-        }
-    }));
-}
+            verbalManager_General.Speak(instructions2);
+        }));
+    }
+
     private void LoadApiKey()
     {
         Debug.Log("📜 LoadApiKey() called...");
@@ -258,92 +230,54 @@ public class MultiLanguageManager : MonoBehaviour
         }));
     }
 
-    private string NormalizeLanguageCode(string languageCode)
-{
-    // Strip the country code for translation API
-    return languageCode.Split('-')[0] switch
+    public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
     {
-        "en" => "en",
-        "es" => "es",
-        "cmn" => "zh", // Chinese needs to be "zh"
-        "tr" => "tr",
-        "ru" => "ru",
-        "fr" => "fr",
-        "bn" => "bn",
-        "ar" => "ar",
-        _ => "en" // Default to English if unknown
-    };
-}
+        if (string.IsNullOrEmpty(googleTranslateApiKey))
+        {
+            Debug.LogError("❌ Google Translate API key is missing. Cannot perform translation.");
+            onTranslationComplete?.Invoke(inputText);
+            yield break;
+        }
 
+        string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
 
-public IEnumerator TranslateText(string inputText, string targetLanguage, Action<string> onTranslationComplete)
-{
-    if (string.IsNullOrEmpty(googleTranslateApiKey))
-    {
-        Debug.LogError("❌ Google Translate API key is missing. Cannot perform translation.");
-        onTranslationComplete?.Invoke(inputText);
-        yield break;
-    }
+        Dictionary<string, string> requestData = new Dictionary<string, string>
+        {
+            { "q", inputText },
+            { "target", targetLanguage },
+            { "format", "text" }
+        };
 
-    if (string.IsNullOrEmpty(inputText))
-    {
-        Debug.LogWarning("⚠️ Empty input text, skipping translation.");
-        onTranslationComplete?.Invoke(inputText);
-        yield break;
-    }
+        string jsonData = JsonConvert.SerializeObject(requestData);
 
-    string normalizedTargetLang = NormalizeLanguageCode(targetLanguage);
-    string url = $"https://translation.googleapis.com/language/translate/v2?key={googleTranslateApiKey}";
-
-    var requestData = new Dictionary<string, object>
-    {
-        { "q", inputText },
-        { "target", normalizedTargetLang },
-        { "format", "text" }
-    };
-
-    string jsonData = JsonConvert.SerializeObject(requestData);
-    Debug.Log($"🔄 Sending translation request for language: {normalizedTargetLang}");
-
-    using (UnityWebRequest request = new UnityWebRequest(url, "POST"))
-    {
+        UnityWebRequest request = new UnityWebRequest(url, "POST");
         byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonData);
         request.uploadHandler = new UploadHandlerRaw(bodyRaw);
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Content-Type", "application/json");
-        request.SetRequestHeader("Accept", "application/json");
 
         yield return request.SendWebRequest();
 
         if (request.result == UnityWebRequest.Result.Success)
         {
-            try
+            var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
+            if (response?.data?.translations != null && response.data.translations.Count > 0)
             {
-                var response = JsonConvert.DeserializeObject<GoogleTranslateResponse>(request.downloadHandler.text);
-                if (response?.data?.translations != null && response.data.translations.Count > 0)
-                {
-                    string translatedText = response.data.translations[0].translatedText;
-                    onTranslationComplete?.Invoke(translatedText);
-                }
-                else
-                {
-                    Debug.LogError("❌ Translation API response is invalid or empty.");
-                    onTranslationComplete?.Invoke(inputText);
-                }
+                string translatedText = response.data.translations[0].translatedText;
+                onTranslationComplete?.Invoke(translatedText);
             }
-            catch (JsonException ex)
+            else
             {
-                Debug.LogError($"❌ Failed to parse translation response: {ex.Message}");
+                Debug.LogError("❌ Translation API response is invalid or empty.");
                 onTranslationComplete?.Invoke(inputText);
             }
         }
         else
         {
-            Debug.LogError($"❌ Translation API call failed: {request.error}\nResponse: {request.downloadHandler?.text}");
+            Debug.LogError($"❌ Translation API call failed: {request.error}");
             onTranslationComplete?.Invoke(inputText);
         }
     }
-}
 
     [Serializable]
     private class ApiConfig
