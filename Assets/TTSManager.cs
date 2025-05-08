@@ -1,9 +1,15 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using MRCane.TTS;
+using MRCane.MultiLanguage;
 
 public class TTSManager : MonoBehaviour
 {
+
+    private MultiLanguageManager multiLanguageManager;
+   // private GoogleTextToSpeech.TextToSpeech googleTTS;
     public static TTSManager Instance;
     private AudioSource audioSource;
     private bool isSpeaking = false;
