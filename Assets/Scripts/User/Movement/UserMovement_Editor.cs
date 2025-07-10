@@ -77,7 +77,7 @@ public class UserMovement_Editor : MonoBehaviour
 
         body = transform.Find("Body").gameObject;
         _animator = body.GetComponent<Animator>();
-        Debug.LogError("========== animator   " + _animator);
+        //Debug.LogError("========== animator   " + _animator);
 
 
 

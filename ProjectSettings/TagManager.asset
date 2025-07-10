@@ -35,12 +35,12 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - BackBumper
+  - FrontBumper
+  - TrafficBoxN0
+  - TrafficBoxE1
+  - TrafficBoxS2
+  - TrafficBoxW3
   - 
   - 
   - 

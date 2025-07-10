@@ -58,9 +58,9 @@ namespace MoreMountains.NiceVibrations
 
                 if (report.summary.platform == BuildTarget.iOS)
                 {
-                    string path = report.summary.outputPath;
-                    SettingPlist(path);
                     #if UNITY_IOS && UNITY_EDITOR
+                        string path = report.summary.outputPath;
+                        SettingPlist(path);
                         ConfigureXCodeProjectForNativePlugin(path);
                     #endif
                 }
