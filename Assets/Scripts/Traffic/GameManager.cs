@@ -120,12 +120,18 @@ public class GameManager : MonoBehaviour
         Transform endPos;
 
         int startPosInt;
-        
         startPosInt = UnityEngine.Random.Range(0, 4);
+
+        int endPosInt;
+        do
+        {
+            endPosInt = UnityEngine.Random.Range(0, 4);
+        } while (endPosInt == startPosInt);
+        
         //System.Random random = new System.Random();
         //startPosInt = random.Next(0, 5);
         //Debug.Log("Car " + carNumber + " starting at position: " + startPosInt);
-        
+
 
 
 
