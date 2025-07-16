@@ -54,7 +54,6 @@ public class PedestrianLight : MonoBehaviour
                 NSCrossing = false;
             }
 
-            LightReset();
         }
     }
 
@@ -70,7 +69,7 @@ public class PedestrianLight : MonoBehaviour
     {
         // Reset pedestrian lights to red
         SetLightColor(eastWestGreen, Color.black);
-        SetLightColor(eastWestRed, Color.black);
+        SetLightColor(eastWestRed, Color.red);
         //SetLightColor(northSouthGreen, Color.black);
         //SetLightColor(northSouthRed, Color.black);
     }
