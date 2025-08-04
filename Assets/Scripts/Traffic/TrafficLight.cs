@@ -4,7 +4,8 @@ using UnityEngine;
 public class TrafficLight : MonoBehaviour
 {
     public int lightSignal; // 0 = East/West Green, 1 = North/South Green, 2 = ALL red
-    public PedestrianLight pedestrianLight;
+    public PedestrianLightEW pedestrianLightEW;
+    public PedestrianLightNS pedestrianLightNS;
 
     [Header("East-West Light Meshes")]
     public MeshRenderer eastWestGreen;
@@ -31,7 +32,8 @@ public class TrafficLight : MonoBehaviour
             Debug.Log("EAST-WEST GREEN");
             lightSignal = 0;
             //LPI for NS
-            pedestrianLight.NSCrossing = true;
+            pedestrianLightEW.NSCrossing = true;
+            pedestrianLightNS.NSCrossing = true;
             SetLightColor(eastWestGreen, Color.green);
             SetLightColor(northSouthRed, Color.red);
             yield return new WaitForSeconds(10f);
@@ -45,9 +47,11 @@ public class TrafficLight : MonoBehaviour
             // ALL RED
             Debug.Log("ALL RED");
             lightSignal = 2;
-            pedestrianLight.NSCrossing = false;
+            pedestrianLightEW.NSCrossing = false;
+            pedestrianLightNS.NSCrossing = false;
             //LPI for EW
-            pedestrianLight.EWCrossing = true;
+            pedestrianLightEW.EWCrossing = true;
+            pedestrianLightNS.EWCrossing = true;
             SetLightColor(eastWestYellow, Color.black);
             SetLightColor(eastWestRed, Color.red);
             yield return new WaitForSeconds(7f);
@@ -68,9 +72,11 @@ public class TrafficLight : MonoBehaviour
             // ALL RED
             Debug.Log("ALL RED");
             lightSignal = 2;
-            pedestrianLight.EWCrossing = false;
+            pedestrianLightEW.EWCrossing = false;
+            pedestrianLightNS.EWCrossing = false;
             //LPI for NS
-            pedestrianLight.NSCrossing = true;
+            pedestrianLightEW.NSCrossing = true;
+            pedestrianLightNS.NSCrossing = true;
             SetLightColor(northSouthYellow, Color.black);
             SetLightColor(northSouthRed, Color.red);
             yield return new WaitForSeconds(7f);

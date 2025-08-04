@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PedestrianLight : MonoBehaviour
+public class PedestrianLightEW : MonoBehaviour
 {
     public TrafficLight trafficLight;
 

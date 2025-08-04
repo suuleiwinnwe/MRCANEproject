@@ -125,7 +125,7 @@ public class GameManager : MonoBehaviour
         int endPosInt;
         do
         {
-            endPosInt = UnityEngine.Random.Range(0, 4);
+            endPosInt = UnityEngine.Random.Range(0, 3);
         } while (endPosInt == startPosInt);
         
         //System.Random random = new System.Random();
