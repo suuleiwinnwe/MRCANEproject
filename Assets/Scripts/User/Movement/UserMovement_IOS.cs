@@ -20,14 +20,14 @@ using UnityEngine.SceneManagement;
 
 public class UserMovement_IOS : MonoBehaviour
 {
+    public static string headControlChoice = "Airpod";            // [Valid Strings: Airpod, ARFace. Default = Airpod] allow user to choose how to control user's head rotation
+    public static bool enhanceAirpodRotate = true;                // a boolean variable indicates if we want to use ARFace to enhance the performance when using "Headphone/Airpod to control head rotate"
 
 #if UNITY_IOS
 
     string currentScene;                                          // the name of current scene
 
     public bool lockTranslation = false;                          // a boolean variable allow disabling avatar's movement (rotation still available)
-    public static string headControlChoice = "Airpod";            // [Valid Strings: Airpod, ARFace. Default = Airpod] allow user to choose how to control user's head rotation
-    public static bool enhanceAirpodRotate = true;                // a boolean variable indicates if we want to use ARFace to enhance the performance when using "Headphone/Airpod to control head rotate"
 
     private bool shadowSpineAdded = false;                        // a boolean variable indicates whether a ShadowSpine is added to the scene or not
 

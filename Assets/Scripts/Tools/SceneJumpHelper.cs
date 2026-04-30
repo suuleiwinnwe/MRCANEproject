@@ -31,7 +31,9 @@ public class SceneJumpHelper
         GameObject.Find("User").GetComponent<HeadphoneTracker>().TurnOffTracking();
 
         /* Reset the AR session*/
+#if UNITY_IOS
         GameObject.Find("SettingManager").GetComponent<ArSetting>().ResetArSession();
+#endif
 
         /* Wait for the reset steps to complete*/
         await Task.Delay(waitTime);
