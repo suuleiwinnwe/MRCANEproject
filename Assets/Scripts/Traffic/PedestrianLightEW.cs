@@ -12,8 +12,10 @@ public class PedestrianLightEW : MonoBehaviour
     [Header("Pedestrian Light Meshes")]
     public MeshRenderer eastWestGreen;
     public MeshRenderer eastWestRed;
-    //public MeshRenderer northSouthGreen;
-    //public MeshRenderer northSouthRed;
+
+    [Header("Audio")]
+    [SerializeField] private VerbalManager_General verbalManager;
+    public string ewStreetName = "Main Street";
 
 
     private void Start()
@@ -23,33 +25,34 @@ public class PedestrianLightEW : MonoBehaviour
         LightReset();
         StartCoroutine(CyclePedestrianLights());
     }
+
     public IEnumerator CyclePedestrianLights()
     {
         while (true)
         {
-            // Wait for the traffic light to signal for pedestrian crossing
             yield return new WaitUntil(() => EWCrossing || NSCrossing);
 
             if (EWCrossing)
             {
                 Debug.Log("Pedestrian crossing East-West");
-                // Logic for East-West pedestrian crossing
                 SetLightColor(eastWestGreen, Color.green);
                 SetLightColor(eastWestRed, Color.black);
-                //SetLightColor(northSouthGreen, Color.black);
-                //SetLightColor(northSouthRed, Color.red);
-                yield return new WaitForSeconds(13f);
+                verbalManager?.Speak($"Walk signal. Crossing {ewStreetName}, heading East-West.");
+                yield return new WaitForSeconds(8f);
+                verbalManager?.Speak("5 seconds remaining.");
+                yield return new WaitForSeconds(3f);
+                verbalManager?.Speak("Warning. Please finish crossing now.");
+                yield return new WaitForSeconds(2f);
+                SetLightColor(eastWestGreen, Color.black);
+                SetLightColor(eastWestRed, Color.red);
                 EWCrossing = false;
             }
 
             if (NSCrossing)
             {
                 Debug.Log("Pedestrian crossing North-South");
-                // Logic for North-South pedestrian crossing
                 SetLightColor(eastWestGreen, Color.black);
                 SetLightColor(eastWestRed, Color.red);
-                //SetLightColor(northSouthGreen, Color.green);
-                //SetLightColor(northSouthRed, Color.black);
                 yield return new WaitForSeconds(13f);
                 NSCrossing = false;
             }

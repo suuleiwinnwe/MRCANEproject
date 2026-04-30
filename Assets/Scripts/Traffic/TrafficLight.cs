@@ -7,6 +7,10 @@ public class TrafficLight : MonoBehaviour
     public PedestrianLightEW pedestrianLightEW;
     public PedestrianLightNS pedestrianLightNS;
 
+    [Header("Crosswalk Buttons")]
+    public CrosswalkButton ewButton;
+    public CrosswalkButton nsButton;
+
     [Header("East-West Light Meshes")]
     public MeshRenderer eastWestGreen;
     public MeshRenderer eastWestYellow;
@@ -31,9 +35,6 @@ public class TrafficLight : MonoBehaviour
             // EAST-WEST GREEN, NORTH-SOUTH RED
             Debug.Log("EAST-WEST GREEN");
             lightSignal = 0;
-            //LPI for NS
-            pedestrianLightEW.NSCrossing = true;
-            pedestrianLightNS.NSCrossing = true;
             SetLightColor(eastWestGreen, Color.green);
             SetLightColor(northSouthRed, Color.red);
             yield return new WaitForSeconds(10f);
@@ -44,19 +45,21 @@ public class TrafficLight : MonoBehaviour
             SetLightColor(eastWestYellow, Color.yellow);
             yield return new WaitForSeconds(3f);
 
-            // ALL RED
-            Debug.Log("ALL RED");
+            // ALL RED - LPI: wait for button press, then pedestrians get head start
+            Debug.Log("ALL RED - LPI EW");
             lightSignal = 2;
-            pedestrianLightEW.NSCrossing = false;
-            pedestrianLightNS.NSCrossing = false;
-            //LPI for EW
-            pedestrianLightEW.EWCrossing = true;
-            pedestrianLightNS.EWCrossing = true;
             SetLightColor(eastWestYellow, Color.black);
             SetLightColor(eastWestRed, Color.red);
-            yield return new WaitForSeconds(7f);
+            if (ewButton != null)
+                yield return new WaitUntil(() => ewButton.isPressed);
+            pedestrianLightEW.NSCrossing = false;
+            pedestrianLightNS.NSCrossing = false;
+            pedestrianLightEW.EWCrossing = true;
+            pedestrianLightNS.EWCrossing = true;
+            if (ewButton != null) { ewButton.SetWalkSignalActive(true); ewButton.Reset(); }
+            yield return new WaitForSeconds(3f);
 
-            // NORTH-SOUTH GREEN, EAST-WEST RED
+            // NORTH-SOUTH GREEN, EAST-WEST RED (cars go green 3 seconds after pedestrians)
             Debug.Log("NORTH-SOUTH GREEN");
             lightSignal = 1;
             SetLightColor(northSouthRed, Color.black);
@@ -69,17 +72,19 @@ public class TrafficLight : MonoBehaviour
             SetLightColor(northSouthYellow, Color.yellow);
             yield return new WaitForSeconds(3f);
 
-            // ALL RED
-            Debug.Log("ALL RED");
+            // ALL RED - LPI: wait for button press, then pedestrians get head start
+            Debug.Log("ALL RED - LPI NS");
             lightSignal = 2;
-            pedestrianLightEW.EWCrossing = false;
-            pedestrianLightNS.EWCrossing = false;
-            //LPI for NS
-            pedestrianLightEW.NSCrossing = true;
-            pedestrianLightNS.NSCrossing = true;
             SetLightColor(northSouthYellow, Color.black);
             SetLightColor(northSouthRed, Color.red);
-            yield return new WaitForSeconds(7f);
+            if (nsButton != null)
+                yield return new WaitUntil(() => nsButton.isPressed);
+            pedestrianLightEW.EWCrossing = false;
+            pedestrianLightNS.EWCrossing = false;
+            pedestrianLightEW.NSCrossing = true;
+            pedestrianLightNS.NSCrossing = true;
+            if (nsButton != null) { nsButton.SetWalkSignalActive(true); nsButton.Reset(); }
+            yield return new WaitForSeconds(3f);
             
             LightReset();
         }

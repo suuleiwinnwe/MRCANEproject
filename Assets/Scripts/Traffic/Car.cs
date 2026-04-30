@@ -123,6 +123,12 @@ public class Car : MonoBehaviour
         }
 
         // Move towards target
+        if (moveSpeed > 0.01f && targetPosition != transform.position)
+        {
+            Vector3 dir = (targetPosition - transform.position).normalized;
+            if (dir != Vector3.zero)
+                transform.rotation = Quaternion.LookRotation(dir);
+        }
         transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed * Time.fixedDeltaTime);
 
         // Check if car reached target, stop car
